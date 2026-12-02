@@ -53,7 +53,7 @@ import org.springframework.transaction.annotation.Transactional;
  * Dữ liệu mẫu cho demo (Plan/01-du-lieu.md mục 5). Chỉ chạy khi {@code app.seed.enabled=true}. Mỗi bước chỉ chạy
  * khi bảng của nó còn trống — tài khoản khi {@code users} trống, công ty khi {@code companies} trống — nên khởi động
  * lại không tạo trùng, và CSDL đã có dữ liệu của phase trước vẫn nhận được phần seed mới mà không phải xoá CSDL.
- * P5 thêm {@code seedHistory()} theo cùng cách.
+ * Lịch sử yêu cầu + đánh giá (P5) ở {@link HistorySeeder}, theo cùng cách (chỉ khi {@code rescue_requests} trống).
  */
 @Component
 public class DataSeeder implements ApplicationRunner {
@@ -190,18 +190,20 @@ public class DataSeeder implements ApplicationRunner {
     private final OfferedServiceRepository serviceRepository;
     private final RescueVehicleRepository vehicleRepository;
     private final PasswordEncoder passwordEncoder;
+    private final HistorySeeder historySeeder;
     private final Clock clock;
     private final boolean enabled;
 
     public DataSeeder(UserRepository userRepository, CompanyRepository companyRepository,
                       OfferedServiceRepository serviceRepository, RescueVehicleRepository vehicleRepository,
-                      PasswordEncoder passwordEncoder, Clock clock,
+                      PasswordEncoder passwordEncoder, HistorySeeder historySeeder, Clock clock,
                       @Value("${app.seed.enabled:false}") boolean enabled) {
         this.userRepository = userRepository;
         this.companyRepository = companyRepository;
         this.serviceRepository = serviceRepository;
         this.vehicleRepository = vehicleRepository;
         this.passwordEncoder = passwordEncoder;
+        this.historySeeder = historySeeder;
         this.clock = clock;
         this.enabled = enabled;
     }
@@ -228,6 +230,7 @@ public class DataSeeder implements ApplicationRunner {
         } else {
             log.info("Bỏ qua seed công ty: bảng companies đã có dữ liệu");
         }
+        historySeeder.seedHistory();
     }
 
     private void seedAccounts(String hash) {
