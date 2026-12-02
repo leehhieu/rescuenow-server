@@ -56,6 +56,12 @@ class RuleBasedIncidentClassifierTest {
     }
 
     @Test
+    void explanation_listsKeywordsWithoutRedundantShorterOnes() {
+        assertThat(classify("Xe bị thủng lốp trên cao tốc").explanation())
+                .isEqualTo("Nhận diện theo từ khoá: «thủng lốp», «cao tốc»");
+    }
+
+    @Test
     void negatedInjury_isNotCritical() {
         ClassificationResult result = classify("Va chạm nhẹ ở ngã ba, không ai bị thương");
         assertThat(result.category()).isEqualTo(IncidentCategory.ACCIDENT);

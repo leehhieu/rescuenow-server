@@ -140,7 +140,13 @@ public class RuleBasedIncidentClassifier implements IncidentClassifier {
         }
         Set<String> labels = new LinkedHashSet<>();
         for (Keyword keyword : evidence) {
-            labels.add("«" + keyword.label() + "»");
+            // bỏ nhãn đã nằm trong nhãn dài hơn ("lốp" khi đã có "thủng lốp")
+            boolean covered = evidence.stream().anyMatch(other -> other != keyword
+                    && other.label().length() > keyword.label().length()
+                    && other.label().contains(keyword.label()));
+            if (!covered) {
+                labels.add("«" + keyword.label() + "»");
+            }
         }
         return "Nhận diện theo từ khoá: " + String.join(", ", labels);
     }
