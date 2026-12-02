@@ -3,6 +3,9 @@ package com.example.rescueserver;
 import java.time.Clock;
 
 import com.example.rescueserver.auth.TokenService;
+import com.example.rescueserver.company.CompanyRepository;
+import com.example.rescueserver.company.OfferedServiceRepository;
+import com.example.rescueserver.company.RescueVehicleRepository;
 import com.example.rescueserver.user.Role;
 import com.example.rescueserver.user.User;
 import com.example.rescueserver.user.UserRepository;
@@ -33,10 +36,20 @@ public abstract class IntegrationTestBase {
     protected TokenService tokenService;
     @Autowired
     protected Clock clock;
+    @Autowired
+    protected CompanyRepository companyRepository;
+    @Autowired
+    protected OfferedServiceRepository serviceRepository;
+    @Autowired
+    protected RescueVehicleRepository vehicleRepository;
 
+    /** Xoá theo thứ tự khoá ngoại: bảng con trước, {@code companies} sau cùng (users trỏ tới companies). */
     @BeforeEach
     void cleanDatabase() {
-        userRepository.deleteAll();
+        vehicleRepository.deleteAllInBatch();
+        serviceRepository.deleteAllInBatch();
+        userRepository.deleteAllInBatch();
+        companyRepository.deleteAllInBatch();
     }
 
     protected User createUser(String phone, Role role) {
