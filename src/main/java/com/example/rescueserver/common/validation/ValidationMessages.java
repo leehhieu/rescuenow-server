@@ -35,6 +35,8 @@ public final class ValidationMessages {
     public static final String EQUIPMENT = "Mô tả thiết bị tối đa 255 ký tự";
     public static final String VEHICLE_STATUS = "Chỉ được chọn trạng thái Sẵn sàng hoặc Bảo trì";
 
+    public static final String DESCRIPTION = "Mô tả sự cố phải từ 10 đến 1000 ký tự";
+
     public static final String ADMIN_NOTE = "Vui lòng nhập lý do (5–255 ký tự)";
 
     public static final String ACCOUNT_REQUIRED = "Vui lòng nhập thông tin tài khoản";

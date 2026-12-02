@@ -29,6 +29,10 @@
 	</scm>
 	<properties>
 		<java.version>21</java.version>
+		<!-- Bộ đánh giá AI (@Tag("eval")) không chạy trong ./mvnw test mặc định; chạy bằng ./mvnw test -Peval -->
+		<test.groups></test.groups>
+		<test.excludedGroups>eval</test.excludedGroups>
+		<eval.split>test</eval.split>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -57,6 +61,11 @@
 			<groupId>org.springdoc</groupId>
 			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
 			<version>3.2.0</version>
+		</dependency>
+		<!-- Cache kết quả phân loại LLM (P4); phiên bản do Spring Boot quản lý -->
+		<dependency>
+			<groupId>com.github.ben-manes.caffeine</groupId>
+			<artifactId>caffeine</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>com.mysql</groupId>
@@ -97,7 +106,29 @@
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
 			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<groups>${test.groups}</groups>
+					<excludedGroups>${test.excludedGroups}</excludedGroups>
+					<systemPropertyVariables>
+						<eval.split>${eval.split}</eval.split>
+					</systemPropertyVariables>
+				</configuration>
+			</plugin>
 		</plugins>
 	</build>
+
+	<profiles>
+		<!-- ./mvnw test -Peval [-Deval.split=dev] → ai-eval/report.md (Plan/06-p4-server-ai.md mục 3.6) -->
+		<profile>
+			<id>eval</id>
+			<properties>
+				<test.groups>eval</test.groups>
+				<test.excludedGroups></test.excludedGroups>
+			</properties>
+		</profile>
+	</profiles>
 
 </project>
