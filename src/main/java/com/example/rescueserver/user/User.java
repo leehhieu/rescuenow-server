@@ -6,17 +6,22 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+
+import com.example.rescueserver.company.Company;
 
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 /**
  * Tài khoản đăng nhập (bảng {@code users}, Plan/01-du-lieu.md mục 3.1). Định danh đăng nhập là SĐT (ADR-012).
- * Liên kết tới công ty ({@code company_id}) được thêm ở P3.
+ * {@code company} có khi và chỉ khi {@code role = COMPANY} (1 công ty – 1 tài khoản).
  *
  * <p>Enum lưu dạng VARCHAR (không dùng kiểu ENUM gốc của MySQL) để thêm giá trị mới không phải sửa cột.
  */
@@ -53,6 +58,10 @@ public class User {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "company_id", unique = true)
+    private Company company;
+
     protected User() {
         // cho JPA
     }
@@ -64,6 +73,14 @@ public class User {
         this.passwordHash = passwordHash;
         this.role = role;
         this.createdAt = createdAt;
+    }
+
+    /** Tài khoản quản lý công ty (role COMPANY), tạo cùng công ty khi đăng ký. */
+    public static User companyAccount(String fullName, String phone, String email, String passwordHash,
+                                      Company company, Instant createdAt) {
+        User user = new User(fullName, phone, email, passwordHash, Role.COMPANY, createdAt);
+        user.company = company;
+        return user;
     }
 
     public boolean isLocked() {
@@ -108,5 +125,9 @@ public class User {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public Company getCompany() {
+        return company;
     }
 }

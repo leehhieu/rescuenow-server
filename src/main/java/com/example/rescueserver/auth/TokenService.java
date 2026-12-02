@@ -33,15 +33,16 @@ public class TokenService {
     public IssuedToken issue(User user) {
         Instant now = clock.instant();
         Instant expiresAt = now.plus(properties.ttl());
-        JwtClaimsSet claims = JwtClaimsSet.builder()
+        JwtClaimsSet.Builder claims = JwtClaimsSet.builder()
                 .subject(String.valueOf(user.getId()))
                 .claim(CLAIM_ROLE, user.getRole().name())
-                // companyId được thêm ở P3 khi User liên kết với Company
                 .issuedAt(now)
-                .expiresAt(expiresAt)
-                .build();
+                .expiresAt(expiresAt);
+        if (user.getCompany() != null) {
+            claims.claim(CLAIM_COMPANY_ID, user.getCompany().getId());
+        }
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
-        String token = encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+        String token = encoder.encode(JwtEncoderParameters.from(header, claims.build())).getTokenValue();
         return new IssuedToken(token, expiresAt);
     }
 
