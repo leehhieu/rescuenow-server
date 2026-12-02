@@ -110,6 +110,14 @@
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>
 				<configuration>
+					<!-- Mặc định của surefire + luồng tích hợp đầu–cuối *IT (P6) để ./mvnw test chạy tất cả -->
+					<includes>
+						<include>**/Test*.java</include>
+						<include>**/*Test.java</include>
+						<include>**/*Tests.java</include>
+						<include>**/*TestCase.java</include>
+						<include>**/*IT.java</include>
+					</includes>
 					<groups>${test.groups}</groups>
 					<excludedGroups>${test.excludedGroups}</excludedGroups>
 					<systemPropertyVariables>
