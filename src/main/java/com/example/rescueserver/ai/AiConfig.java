@@ -22,13 +22,16 @@ public class AiConfig {
         return new RuleBasedIncidentClassifier();
     }
 
+    /**
+     * Boot 4 chỉ tạo bean {@code RestClient.Builder} khi có starter {@code restclient}; ở đây chỉ một client nên dựng
+     * trực tiếp bằng {@link RestClient#builder()}.
+     */
     @Bean
-    public LlmClient llmClient(AiProperties properties, RestClient.Builder restClientBuilder,
-                               ObjectMapper objectMapper) {
+    public LlmClient llmClient(AiProperties properties, ObjectMapper objectMapper) {
         if (!properties.llmEnabled()) {
             return new DisabledLlmClient();
         }
-        return new GeminiLlmClient(restClientBuilder.clone().requestFactory(requestFactory(properties)),
+        return new GeminiLlmClient(RestClient.builder().requestFactory(requestFactory(properties)),
                 objectMapper, properties.baseUrl(), properties.apiKey(), properties.model(),
                 properties.thinkingLevel());
     }
