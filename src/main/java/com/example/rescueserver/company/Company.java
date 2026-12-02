@@ -119,6 +119,15 @@ public class Company {
         this.statusNote = null;
     }
 
+    /**
+     * Ghi lại điểm trung bình và số lượt đánh giá (chỉ tính đánh giá không bị ẩn). Chỉ {@code ReviewService} gọi, trong
+     * cùng transaction với lần tạo / ẩn / hiện đánh giá — khử chuẩn hoá có chủ đích (Plan/01-du-lieu.md mục 4).
+     */
+    public void updateRating(double ratingAvg, int ratingCount) {
+        this.ratingAvg = ratingCount == 0 ? 0 : ratingAvg;
+        this.ratingCount = ratingCount;
+    }
+
     private void requireStatus(CompanyStatus expected, String message) {
         if (status != expected) {
             throw new ApiException(ErrorCode.INVALID_STATE_TRANSITION, message);

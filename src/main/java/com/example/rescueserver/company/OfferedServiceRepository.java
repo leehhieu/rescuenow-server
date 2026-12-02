@@ -7,6 +7,8 @@ import com.example.rescueserver.common.domain.ServiceCode;
 import com.example.rescueserver.common.domain.VehicleType;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface OfferedServiceRepository extends JpaRepository<OfferedService, Long> {
 
@@ -19,4 +21,11 @@ public interface OfferedServiceRepository extends JpaRepository<OfferedService, 
 
     boolean existsByCompanyIdAndServiceCodeAndVehicleTypeAndIdNot(Long companyId, ServiceCode serviceCode,
                                                                   VehicleType vehicleType, Long id);
+
+    Optional<OfferedService> findByCompanyIdAndServiceCodeAndVehicleType(Long companyId, ServiceCode serviceCode,
+                                                                        VehicleType vehicleType);
+
+    /** Mọi dòng bảng giá cho (dịch vụ, loại xe), kèm công ty — đầu vào của ghép nối (lọc BR-03 ở strategy). */
+    @Query("select s from OfferedService s join fetch s.company where s.serviceCode = :code and s.vehicleType = :type")
+    List<OfferedService> findForMatching(@Param("code") ServiceCode code, @Param("type") VehicleType type);
 }
