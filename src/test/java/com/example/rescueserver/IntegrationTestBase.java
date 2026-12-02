@@ -2,6 +2,7 @@ package com.example.rescueserver;
 
 import java.time.Clock;
 
+import com.example.rescueserver.ai.AiClassificationLogRepository;
 import com.example.rescueserver.auth.TokenService;
 import com.example.rescueserver.company.Company;
 import com.example.rescueserver.company.CompanyRepository;
@@ -47,10 +48,13 @@ public abstract class IntegrationTestBase {
     protected OfferedServiceRepository serviceRepository;
     @Autowired
     protected RescueVehicleRepository vehicleRepository;
+    @Autowired
+    protected AiClassificationLogRepository aiLogRepository;
 
     /** Xoá theo thứ tự khoá ngoại: bảng con trước, {@code companies} sau cùng (users trỏ tới companies). */
     @BeforeEach
     void cleanDatabase() {
+        aiLogRepository.deleteAllInBatch();
         vehicleRepository.deleteAllInBatch();
         serviceRepository.deleteAllInBatch();
         userRepository.deleteAllInBatch();
