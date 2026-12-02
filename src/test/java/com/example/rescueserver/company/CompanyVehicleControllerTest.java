@@ -8,6 +8,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.example.rescueserver.IntegrationTestBase;
+import com.example.rescueserver.common.domain.IncidentCategory;
+import com.example.rescueserver.common.domain.ServiceCode;
+import com.example.rescueserver.common.domain.Urgency;
+import com.example.rescueserver.common.domain.VehicleType;
+import com.example.rescueserver.request.RescueRequest;
+import com.example.rescueserver.user.Role;
+import com.example.rescueserver.user.User;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -100,5 +107,29 @@ class CompanyVehicleControllerTest extends IntegrationTestBase {
         call(delete("/api/company/vehicles/" + id), otherToken, null).andExpect(status().isNotFound());
         call(delete("/api/company/vehicles/" + id), token, null).andExpect(status().isNoContent());
         assertThat(vehicleRepository.count()).isZero();
+    }
+
+    @Test
+    void deleteVehicleWithRescueHistory_returns409_resourceInUse() throws Exception {
+        User account = createCompanyAccount("0922222203", CompanyStatus.APPROVED);
+        String ownerToken = tokenFor(account);
+        long id = createVehicle(ownerToken, "29C-123.45");
+        // Một yêu cầu đã hoàn tất với xe này (đi qua đúng các bước nghiệp vụ, không gán trạng thái thẳng)
+        RescueVehicle vehicle = vehicleRepository.findById(id).orElseThrow();
+        RescueRequest request = new RescueRequest(createUser("0911111111", Role.USER), account.getCompany(), null,
+                new RescueRequest.Incident(VehicleType.CAR, "Xe ô tô chết máy giữa đường", 21.0, 105.8,
+                        "Hồ Hoàn Kiếm, Q. Hoàn Kiếm", IncidentCategory.ENGINE, Urgency.MEDIUM, ServiceCode.TOWING),
+                new RescueRequest.Quote(1.0, 100_000, 8), clock.instant());
+        request.accept(vehicle, "Trần Văn Bình", 8, clock.instant());
+        request.start(clock.instant());
+        request.complete(100_000, clock.instant());
+        requestRepository.save(request);
+        vehicleRepository.save(vehicle);
+
+        call(delete("/api/company/vehicles/" + id), ownerToken, null)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("RESOURCE_IN_USE"))
+                .andExpect(jsonPath("$.message").value("Xe đã có lịch sử cứu hộ, hãy chuyển sang Bảo trì thay vì xoá"));
+        assertThat(vehicleRepository.existsById(id)).isTrue();
     }
 }

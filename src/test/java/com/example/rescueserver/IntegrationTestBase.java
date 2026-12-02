@@ -9,6 +9,9 @@ import com.example.rescueserver.company.CompanyRepository;
 import com.example.rescueserver.company.CompanyStatus;
 import com.example.rescueserver.company.OfferedServiceRepository;
 import com.example.rescueserver.company.RescueVehicleRepository;
+import com.example.rescueserver.request.RequestStatusHistoryRepository;
+import com.example.rescueserver.request.RescueRequestRepository;
+import com.example.rescueserver.review.ReviewRepository;
 import com.example.rescueserver.user.Role;
 import com.example.rescueserver.user.User;
 import com.example.rescueserver.user.UserRepository;
@@ -50,10 +53,19 @@ public abstract class IntegrationTestBase {
     protected RescueVehicleRepository vehicleRepository;
     @Autowired
     protected AiClassificationLogRepository aiLogRepository;
+    @Autowired
+    protected RescueRequestRepository requestRepository;
+    @Autowired
+    protected RequestStatusHistoryRepository historyRepository;
+    @Autowired
+    protected ReviewRepository reviewRepository;
 
     /** Xoá theo thứ tự khoá ngoại: bảng con trước, {@code companies} sau cùng (users trỏ tới companies). */
     @BeforeEach
     void cleanDatabase() {
+        reviewRepository.deleteAllInBatch();
+        historyRepository.deleteAllInBatch();
+        requestRepository.deleteAllInBatch();
         aiLogRepository.deleteAllInBatch();
         vehicleRepository.deleteAllInBatch();
         serviceRepository.deleteAllInBatch();
