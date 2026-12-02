@@ -1,5 +1,7 @@
 package com.example.rescueserver.company;
 
+import java.util.Map;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -16,6 +18,7 @@ import jakarta.persistence.Version;
 
 import com.example.rescueserver.common.error.ApiException;
 import com.example.rescueserver.common.error.ErrorCode;
+import com.example.rescueserver.common.validation.ValidationMessages;
 
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -106,9 +109,8 @@ public class RescueVehicle {
             return RescueVehicleStatus.AVAILABLE;
         }
         if (status == RescueVehicleStatus.BUSY) {
-            String message = "Chỉ được chọn trạng thái Sẵn sàng hoặc Bảo trì";
             throw new ApiException(ErrorCode.VALIDATION_ERROR, ErrorCode.VALIDATION_ERROR.defaultMessage(),
-                    java.util.Map.of("status", message));
+                    Map.of("status", ValidationMessages.VEHICLE_STATUS));
         }
         return status;
     }

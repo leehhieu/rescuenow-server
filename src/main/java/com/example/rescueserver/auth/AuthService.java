@@ -7,6 +7,7 @@ import com.example.rescueserver.auth.dto.LoginResponse;
 import com.example.rescueserver.auth.dto.RegisterRequest;
 import com.example.rescueserver.common.error.ApiException;
 import com.example.rescueserver.common.error.ErrorCode;
+import com.example.rescueserver.company.Company;
 import com.example.rescueserver.user.Role;
 import com.example.rescueserver.user.User;
 import com.example.rescueserver.user.UserDto;
@@ -38,15 +39,32 @@ public class AuthService {
 
     @Transactional
     public UserDto register(RegisterRequest request) {
+        return UserDto.from(createAccount(request, null));
+    }
+
+    /**
+     * Kiểm trùng SĐT/email, băm mật khẩu rồi lưu tài khoản: {@code company == null} → USER, ngược lại → tài khoản
+     * COMPANY của công ty đó. Dùng chung cho đăng ký người dùng và đăng ký công ty (chạy trong transaction của nơi gọi).
+     */
+    @Transactional
+    public User createAccount(RegisterRequest request, Company company) {
+        ensureAccountAvailable(request);
+        String hash = passwordEncoder.encode(request.password());
+        User user = company == null
+                ? new User(request.fullName(), request.phone(), request.email(), hash, Role.USER, clock.instant())
+                : User.companyAccount(request.fullName(), request.phone(), request.email(), hash, company,
+                        clock.instant());
+        return userRepository.save(user);
+    }
+
+    /** Ném 409 {@code DUPLICATE} nếu SĐT hoặc email đã có người dùng. */
+    public void ensureAccountAvailable(RegisterRequest request) {
         if (userRepository.existsByPhone(request.phone())) {
             throw new ApiException(ErrorCode.DUPLICATE, "Số điện thoại đã được đăng ký");
         }
         if (request.email() != null && userRepository.existsByEmail(request.email())) {
             throw new ApiException(ErrorCode.DUPLICATE, "Email đã được đăng ký");
         }
-        User user = new User(request.fullName(), request.phone(), request.email(),
-                passwordEncoder.encode(request.password()), Role.USER, clock.instant());
-        return UserDto.from(userRepository.save(user));
     }
 
     @Transactional(readOnly = true)
