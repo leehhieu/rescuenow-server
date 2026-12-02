@@ -12,8 +12,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * UC-31: đội xe cứu hộ của công ty. Biển số duy nhất toàn hệ thống. Xe đang {@code BUSY} không sửa / xoá được.
- * P5 bổ sung: không xoá xe đã xuất hiện trong yêu cầu cứu hộ (409 {@code RESOURCE_IN_USE}).
+ * UC-31: đội xe cứu hộ của công ty. Biển số duy nhất toàn hệ thống. Xe đang {@code BUSY} không sửa / xoá được; xe
+ * đã xuất hiện trong yêu cầu cứu hộ không xoá được (409 {@code RESOURCE_IN_USE}) — chuyển sang Bảo trì thay thế.
  */
 @Service
 public class FleetService {
@@ -64,6 +64,10 @@ public class FleetService {
         Company company = companyAccess.currentCompany(user);
         RescueVehicle vehicle = findOwn(company, id);
         vehicle.requireNotBusy();
+        if (vehicleRepository.isUsedInRequests(id)) {
+            throw new ApiException(ErrorCode.RESOURCE_IN_USE,
+                    "Xe đã có lịch sử cứu hộ, hãy chuyển sang Bảo trì thay vì xoá");
+        }
         vehicleRepository.delete(vehicle);
     }
 

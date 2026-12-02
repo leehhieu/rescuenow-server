@@ -8,6 +8,7 @@ import com.example.rescueserver.company.RescueVehicle;
 import com.example.rescueserver.request.dto.CompanyRequestDetailDto;
 import com.example.rescueserver.request.dto.RequestDetailDto;
 import com.example.rescueserver.request.dto.RequestParts;
+import com.example.rescueserver.review.ReviewRepository;
 import com.example.rescueserver.review.dto.ReviewDto;
 import com.example.rescueserver.user.User;
 
@@ -23,9 +24,11 @@ public class RequestDetailMapper {
     static final String SYSTEM_ACTOR = "SYSTEM";
 
     private final RequestStatusHistoryRepository historyRepository;
+    private final ReviewRepository reviewRepository;
 
-    public RequestDetailMapper(RequestStatusHistoryRepository historyRepository) {
+    public RequestDetailMapper(RequestStatusHistoryRepository historyRepository, ReviewRepository reviewRepository) {
         this.historyRepository = historyRepository;
+        this.reviewRepository = reviewRepository;
     }
 
     public RequestDetailDto toUserDetail(RescueRequest r) {
@@ -84,9 +87,9 @@ public class RequestDetailMapper {
                 .toList();
     }
 
-    /** Đánh giá của yêu cầu — bổ sung khi có module {@code review}. */
-    ReviewDto review(RescueRequest r) {
-        return null;
+    private ReviewDto review(RescueRequest r) {
+        return r.getStatus() != RequestStatus.COMPLETED ? null
+                : reviewRepository.findByRequestId(r.getId()).map(ReviewDto::from).orElse(null);
     }
 
     private static boolean canCancel(RescueRequest r) {
