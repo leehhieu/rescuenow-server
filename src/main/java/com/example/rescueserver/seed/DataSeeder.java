@@ -63,18 +63,14 @@ public class DataSeeder implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DataSeeder.class);
 
-    // ---- Tài khoản người dùng / admin (mục 5.1) ----
+    // ---- Tài khoản: 1 admin + 1 người dùng (mục 5.1); tài khoản công ty tạo cùng công ty ----
 
     private record Account(String phone, String fullName, Role role) {
     }
 
     private static final List<Account> ACCOUNTS = List.of(
             new Account("0900000001", "Quản trị viên", Role.ADMIN),
-            new Account("0911111111", "Nguyễn Văn An", Role.USER),
-            new Account("0911111112", "Trần Thị Bình", Role.USER),
-            new Account("0911111113", "Lê Minh Châu", Role.USER),
-            new Account("0911111114", "Phạm Quốc Dũng", Role.USER),
-            new Account("0911111115", "Hoàng Thu Hà", Role.USER));
+            new Account("0911111111", "Nguyễn Văn An", Role.USER));
 
     // ---- Bảng giá gốc VND (mục 5.4): xe máy cơ bản, /km; ô tô cơ bản, /km ----
 
@@ -98,7 +94,7 @@ public class DataSeeder implements ApplicationRunner {
             TOWING, new BasePrice(150_000, 10_000, 500_000, 25_000),
             LOCKOUT_SERVICE, new BasePrice(150_000, 5_000, 300_000, 10_000)));
 
-    // ---- Công ty C1–C8 (mục 5.3) ----
+    // ---- Công ty C1–C10 (mục 5.3) ----
 
     private record Offer(ServiceCode code, VehicleType type) {
     }
@@ -178,7 +174,18 @@ public class DataSeeder implements ApplicationRunner {
             new SeedCompany("Cứu hộ Linh Đàm", "Khu đô thị Linh Đàm, Q. Hoàng Mai, Hà Nội", "0981000008",
                     20.9650, 105.8300, 10, CompanyStatus.SUSPENDED, "Tạm khoá do nhiều phản ánh về giá", "1.2",
                     both(TIRE_REPAIR, ONSITE_REPAIR),
-                    List.of(new Vehicle("29C-888.81", SERVICE_VAN, AVAILABLE))));
+                    List.of(new Vehicle("29C-888.81", SERVICE_VAN, AVAILABLE))),
+            // C9, C10: hai công ty đã duyệt thêm để danh sách demo đủ 10 công ty
+            new SeedCompany("Cứu hộ Đống Đa 365", "78 Tôn Đức Thắng, Q. Đống Đa, Hà Nội", "0981000009",
+                    21.0180, 105.8300, 10, CompanyStatus.APPROVED, null, "1.1",
+                    both(TIRE_REPAIR, TIRE_REPLACE, BATTERY_REPLACE, JUMP_START, FUEL_DELIVERY),
+                    List.of(new Vehicle("30C-999.91", TOW_TRUCK, AVAILABLE),
+                            new Vehicle("30C-999.92", SERVICE_VAN, AVAILABLE))),
+            new SeedCompany("Cứu hộ Hai Bà Trưng 24h", "210 Minh Khai, Q. Hai Bà Trưng, Hà Nội", "0981000010",
+                    21.0000, 105.8650, 6, CompanyStatus.APPROVED, null, "1.0",
+                    both(TOWING, TIRE_REPAIR, JUMP_START, LOCKOUT_SERVICE, ONSITE_REPAIR),
+                    List.of(new Vehicle("29C-100.01", TOW_TRUCK, AVAILABLE),
+                            new Vehicle("29C-100.02", SERVICE_VAN, AVAILABLE))));
 
     private static final Map<RescueVehicleKind, String> EQUIPMENT = Map.of(
             TOW_TRUCK, "Cần cẩu, dây kéo, càng nâng bánh",
@@ -247,14 +254,14 @@ public class DataSeeder implements ApplicationRunner {
         for (int i = 0; i < COMPANIES.size(); i++) {
             SeedCompany seed = COMPANIES.get(i);
             int number = i + 1;
-            String accountPhone = "092222220" + number;
+            String accountPhone = String.format("09222222%02d", number);
             if (userRepository.existsByPhone(accountPhone)) {
                 log.warn("Bỏ qua công ty C{}: SĐT {} đã có tài khoản", number, accountPhone);
                 continue;
             }
             // Đăng ký cách nhau vài ngày, C1 sớm nhất — danh sách của admin có thứ tự ổn định
             Instant createdAt = now.minus(Duration.ofDays(60L - 5L * i));
-            Company company = new Company(seed.name(), "010100000" + number, seed.address(), seed.hotline(),
+            Company company = new Company(seed.name(), String.format("01010000%02d", number), seed.address(), seed.hotline(),
                     seed.lat(), seed.lng(), seed.radiusKm(), createdAt);
             applyStatus(company, seed);
             companyRepository.save(company);

@@ -18,22 +18,35 @@ class DataSeederTest extends IntegrationTestBase {
     private DataSeeder seeder;
 
     @Test
-    void seedOnEmptyDatabase_createsAccountsAndEightCompanies() {
+    void seedOnEmptyDatabase_createsAccountsAndTenCompanies() {
         seeder.seedIfEmpty();
 
         assertThat(userRepository.findAll()).filteredOn(u -> u.getRole() == Role.ADMIN).hasSize(1);
-        assertThat(userRepository.findAll()).filteredOn(u -> u.getRole() == Role.USER).hasSize(5);
-        assertThat(userRepository.findAll()).filteredOn(u -> u.getRole() == Role.COMPANY).hasSize(8);
+        assertThat(userRepository.findAll()).filteredOn(u -> u.getRole() == Role.USER).hasSize(1);
+        assertThat(userRepository.findAll()).filteredOn(u -> u.getRole() == Role.COMPANY).hasSize(10);
         User admin = userRepository.findByPhone("0900000001").orElseThrow();
         assertThat(passwordEncoder.matches(DataSeeder.DEMO_PASSWORD, admin.getPasswordHash())).isTrue();
 
-        assertThat(companyRepository.count()).isEqualTo(8);
-        assertThat(companyRepository.findByStatusOrderByCreatedAtDesc(CompanyStatus.APPROVED)).hasSize(6);
+        assertThat(companyRepository.count()).isEqualTo(10);
+        assertThat(companyRepository.findByStatusOrderByCreatedAtDesc(CompanyStatus.APPROVED)).hasSize(8);
         assertThat(companyRepository.findByStatusOrderByCreatedAtDesc(CompanyStatus.PENDING))
                 .singleElement().satisfies(c -> assertThat(c.getName()).isEqualTo("Cứu hộ Tây Hồ"));
         assertThat(companyRepository.findByStatusOrderByCreatedAtDesc(CompanyStatus.SUSPENDED))
                 .singleElement().satisfies(c -> assertThat(c.getStatusNote()).isNotBlank());
-        assertThat(vehicleRepository.count()).isEqualTo(14);
+        assertThat(vehicleRepository.count()).isEqualTo(18);
+    }
+
+    @Test
+    void everyAccount_hasUniquePhoneOfTenDigits_andLogsInWithDemoPassword() {
+        seeder.seedIfEmpty();
+
+        assertThat(userRepository.findAll()).extracting(User::getPhone)
+                .doesNotHaveDuplicates().allMatch(phone -> phone.matches("0\\d{9}"));
+        assertThat(userRepository.findByPhone("0911111111")).get()
+                .satisfies(u -> assertThat(passwordEncoder.matches(DataSeeder.DEMO_PASSWORD, u.getPasswordHash()))
+                        .isTrue());
+        assertThat(userRepository.findByPhone("0922222210")).get()
+                .satisfies(u -> assertThat(u.getRole()).isEqualTo(Role.COMPANY));
     }
 
     @Test
@@ -41,8 +54,8 @@ class DataSeederTest extends IntegrationTestBase {
         seeder.seedIfEmpty();
         seeder.seedIfEmpty();
 
-        assertThat(userRepository.count()).isEqualTo(14);
-        assertThat(companyRepository.count()).isEqualTo(8);
+        assertThat(userRepository.count()).isEqualTo(12);
+        assertThat(companyRepository.count()).isEqualTo(10);
     }
 
     @Test
@@ -53,8 +66,8 @@ class DataSeederTest extends IntegrationTestBase {
         seeder.seedIfEmpty();
 
         assertThat(userRepository.findByPhone("0900000001")).isEmpty();
-        assertThat(companyRepository.count()).isEqualTo(8);
-        assertThat(userRepository.count()).isEqualTo(1 + 8);
+        assertThat(companyRepository.count()).isEqualTo(10);
+        assertThat(userRepository.count()).isEqualTo(1 + 10);
     }
 
     @Test

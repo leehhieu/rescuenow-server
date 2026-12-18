@@ -77,7 +77,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Lịch sử yêu cầu cứu hộ cho demo và thống kê (Plan/01-du-lieu.md mục 5.5): 20 yêu cầu trong 30 ngày gần nhất, chỉ ở
- * trạng thái kết thúc (12 COMPLETED, 4 CANCELLED, 4 EXPIRED), rải đều 5 người dùng × C1–C5, kèm 10 đánh giá (1 bài vi
+ * trạng thái kết thúc (12 COMPLETED, 4 CANCELLED, 4 EXPIRED), của người dùng demo 0911111111, rải đều C1–C5, kèm 10 đánh giá (1 bài vi
  * phạm để demo kiểm duyệt).
  *
  * <p>Mọi yêu cầu đi qua <b>đúng các phương thức nghiệp vụ</b> của entity với mốc thời gian trong quá khứ và phát
@@ -97,37 +97,36 @@ public class HistorySeeder {
     private enum Outcome { COMPLETED, CANCELLED, EXPIRED }
 
     /**
-     * @param user     1–5 → 0911111111…0911111115
      * @param company  1–5 → C1…C5 (tài khoản 0922222201…05)
      * @param acceptAfterMin phút từ lúc tạo tới lúc công ty nhận (COMPLETED)
      * @param workMin  phút từ lúc nhận tới lúc hoàn tất (COMPLETED, 30–90)
      * @param priceAdjustPercent giá cuối = giá dự kiến × (100 + %) / 100, làm tròn tới 1 000
      */
-    private record Seed(int user, int company, PresetLocation location, VehicleType vehicleType, ServiceCode service,
+    private record Seed(int company, PresetLocation location, VehicleType vehicleType, ServiceCode service,
                         IncidentCategory category, Urgency urgency, Outcome outcome, int daysAgo, int hourUtc,
                         String description, int acceptAfterMin, int workMin, int priceAdjustPercent,
                         String cancelReason, Integer rating, String comment) {
     }
 
-    private static Seed completed(int user, int company, PresetLocation location, VehicleType type, ServiceCode service,
+    private static Seed completed(int company, PresetLocation location, VehicleType type, ServiceCode service,
                                   IncidentCategory category, Urgency urgency, int daysAgo, int hour, String description,
                                   int acceptAfterMin, int workMin, int priceAdjustPercent, Integer rating,
                                   String comment) {
-        return new Seed(user, company, location, type, service, category, urgency, Outcome.COMPLETED, daysAgo, hour,
+        return new Seed(company, location, type, service, category, urgency, Outcome.COMPLETED, daysAgo, hour,
                 description, acceptAfterMin, workMin, priceAdjustPercent, null, rating, comment);
     }
 
-    private static Seed cancelled(int user, int company, PresetLocation location, VehicleType type,
+    private static Seed cancelled(int company, PresetLocation location, VehicleType type,
                                   ServiceCode service, IncidentCategory category, Urgency urgency, int daysAgo,
                                   int hour, String description, String reason) {
-        return new Seed(user, company, location, type, service, category, urgency, Outcome.CANCELLED, daysAgo, hour,
+        return new Seed(company, location, type, service, category, urgency, Outcome.CANCELLED, daysAgo, hour,
                 description, 0, 0, 0, reason, null, null);
     }
 
-    private static Seed expired(int user, int company, PresetLocation location, VehicleType type, ServiceCode service,
+    private static Seed expired(int company, PresetLocation location, VehicleType type, ServiceCode service,
                                 IncidentCategory category, Urgency urgency, int daysAgo, int hour,
                                 String description) {
-        return new Seed(user, company, location, type, service, category, urgency, Outcome.EXPIRED, daysAgo, hour,
+        return new Seed(company, location, type, service, category, urgency, Outcome.EXPIRED, daysAgo, hour,
                 description, 0, 0, 0, null, null, null);
     }
 
@@ -137,58 +136,58 @@ public class HistorySeeder {
 
     // Mỗi dòng đã kiểm: công ty bán đúng (dịch vụ, loại xe) và điểm sự cố nằm trong bán kính công ty.
     private static final List<Seed> SEEDS = List.of(
-            completed(1, 1, HOAN_KIEM, MOTORBIKE, TIRE_REPAIR, TIRE, MEDIUM, 28, 2,
+            completed(1, HOAN_KIEM, MOTORBIKE, TIRE_REPAIR, TIRE, MEDIUM, 28, 2,
                     "Xe máy bị đinh đâm thủng lốp sau ở phố Hàng Bài, không đi tiếp được.",
                     8, 35, 0, 5, "Đến nhanh, vá lốp cẩn thận"),
-            completed(2, 2, CAU_GIAY, CAR, BATTERY_REPLACE, BATTERY, MEDIUM, 27, 1,
+            completed(2, CAU_GIAY, CAR, BATTERY_REPLACE, BATTERY, MEDIUM, 27, 1,
                     "Ô tô để qua đêm sáng ra đề không nổ, đèn táp lô mờ, chắc hỏng ắc quy.",
                     12, 45, 10, 4, "Thay ắc quy nhanh, giá hơi cao"),
-            completed(3, 3, NGA_TU_SO, MOTORBIKE, FUEL_DELIVERY, FUEL, LOW, 25, 10,
+            completed(3, NGA_TU_SO, MOTORBIKE, FUEL_DELIVERY, FUEL, LOW, 25, 10,
                     "Xe máy hết xăng giữa đường Láng, gần đó không có cây xăng nào.",
                     6, 30, 0, 5, "Mang xăng tới rất nhanh"),
-            completed(4, 4, LONG_BIEN, MOTORBIKE, TIRE_REPLACE, TIRE, MEDIUM, 24, 3,
+            completed(4, LONG_BIEN, MOTORBIKE, TIRE_REPLACE, TIRE, MEDIUM, 24, 3,
                     "Lốp trước xe máy bị rách một đường dài, cần thay lốp mới.",
                     15, 50, 15, 4, "Nhân viên nhiệt tình"),
-            completed(5, 5, HA_DONG, CAR, TOWING, ENGINE, HIGH, 22, 12,
+            completed(5, HA_DONG, CAR, TOWING, ENGINE, HIGH, 22, 12,
                     "Ô tô bốc khói ở nắp capo rồi chết máy trên đường Quang Trung, cần kéo về gara.",
                     10, 90, 5, 3, "Kéo xe ổn nhưng đến hơi muộn"),
-            cancelled(1, 3, BACH_KHOA, CAR, ONSITE_REPAIR, ENGINE, MEDIUM, 21, 4,
+            cancelled(3, BACH_KHOA, CAR, ONSITE_REPAIR, ENGINE, MEDIUM, 21, 4,
                     "Ô tô báo đèn check engine, máy rung mạnh khi chạy chậm.", "Đã tự gọi được thợ quen"),
-            completed(2, 1, HO_TAY, MOTORBIKE, JUMP_START, BATTERY, MEDIUM, 20, 11,
+            completed(1, HO_TAY, MOTORBIKE, JUMP_START, BATTERY, MEDIUM, 20, 11,
                     "Xe máy để lâu không đi, bấm đề không lên, đạp cần khởi động cũng không nổ.",
                     9, 30, 0, 5, "Kích bình xong xe nổ ngay"),
-            expired(3, 2, MY_DINH, CAR, LOCKOUT_SERVICE, LOCKOUT, LOW, 19, 14,
+            expired(2, MY_DINH, CAR, LOCKOUT_SERVICE, LOCKOUT, LOW, 19, 14,
                     "Để quên chìa khoá trong ô tô, cửa đã tự khoá ở bãi đỗ sân vận động."),
-            completed(4, 5, LINH_DAM, MOTORBIKE, ONSITE_REPAIR, ENGINE, MEDIUM, 18, 9,
+            completed(5, LINH_DAM, MOTORBIKE, ONSITE_REPAIR, ENGINE, MEDIUM, 18, 9,
                     "Xe máy đang đi thì tắt máy, đề lại nổ được vài giây rồi lại tắt.",
                     14, 60, 20, 4, "Sửa được tại chỗ, không phải dắt xe"),
-            cancelled(5, 4, HOAN_KIEM, MOTORBIKE, FUEL_DELIVERY, FUEL, LOW, 17, 13,
+            cancelled(4, HOAN_KIEM, MOTORBIKE, FUEL_DELIVERY, FUEL, LOW, 17, 13,
                     "Xe máy hết xăng ở phố cổ, dắt mãi chưa thấy cây xăng.", "Đã tìm được cây xăng gần đó"),
-            completed(1, 5, MY_DINH, CAR, BATTERY_REPLACE, BATTERY, MEDIUM, 15, 2,
+            completed(5, MY_DINH, CAR, BATTERY_REPLACE, BATTERY, MEDIUM, 15, 2,
                     "Ô tô không khởi động được, ắc quy đã dùng hơn bốn năm.",
                     11, 40, 0, 4, "Ắc quy chính hãng, có bảo hành"),
-            completed(2, 3, LINH_DAM, MOTORBIKE, TIRE_REPAIR, TIRE, MEDIUM, 14, 10,
+            completed(3, LINH_DAM, MOTORBIKE, TIRE_REPAIR, TIRE, MEDIUM, 14, 10,
                     "Xe máy xịt lốp sau, bơm vào một lúc lại xẹp.",
                     7, 30, -10, 5, "Giá rẻ, làm nhanh"),
-            expired(3, 1, BACH_KHOA, CAR, ONSITE_REPAIR, OTHER, MEDIUM, 13, 15,
+            expired(1, BACH_KHOA, CAR, ONSITE_REPAIR, OTHER, MEDIUM, 13, 15,
                     "Ô tô có tiếng kêu lạ ở gầm xe mỗi khi phanh, không dám đi tiếp."),
-            completed(4, 2, NGA_TU_SO, CAR, TIRE_REPLACE, TIRE, MEDIUM, 12, 3,
+            completed(2, NGA_TU_SO, CAR, TIRE_REPLACE, TIRE, MEDIUM, 12, 3,
                     "Ô tô nổ lốp trước bên phải trên đường Trường Chinh, có lốp dự phòng nhưng không có dụng cụ.",
                     13, 35, 0, 3, VIOLATING_COMMENT),
-            completed(5, 3, HA_DONG, CAR, TOWING, ACCIDENT, HIGH, 10, 8,
+            completed(3, HA_DONG, CAR, TOWING, ACCIDENT, HIGH, 10, 8,
                     "Va chạm nhẹ với xe máy, đầu xe móp, két nước rò rỉ, không ai bị thương.",
                     9, 75, 10, null, null),
-            expired(1, 4, LONG_BIEN, MOTORBIKE, ONSITE_REPAIR, ENGINE, MEDIUM, 8, 16,
+            expired(4, LONG_BIEN, MOTORBIKE, ONSITE_REPAIR, ENGINE, MEDIUM, 8, 16,
                     "Xe máy kêu to ở bánh sau, xích chùng và hay bị tuột."),
-            cancelled(2, 5, HA_DONG, MOTORBIKE, LOCKOUT_SERVICE, LOCKOUT, LOW, 6, 12,
+            cancelled(5, HA_DONG, MOTORBIKE, LOCKOUT_SERVICE, LOCKOUT, LOW, 6, 12,
                     "Mất chìa khoá xe máy ở siêu thị, cần mở khoá và làm chìa mới.",
                     "Người nhà đã mang chìa dự phòng tới"),
-            completed(3, 4, LONG_BIEN, MOTORBIKE, JUMP_START, BATTERY, MEDIUM, 5, 1,
+            completed(4, LONG_BIEN, MOTORBIKE, JUMP_START, BATTERY, MEDIUM, 5, 1,
                     "Xe máy để ngoài trời mưa mấy hôm, bấm đề không ăn.",
                     8, 30, 0, null, null),
-            expired(4, 1, HOAN_KIEM, CAR, FUEL_DELIVERY, FUEL, LOW, 3, 17,
+            expired(1, HOAN_KIEM, CAR, FUEL_DELIVERY, FUEL, LOW, 3, 17,
                     "Ô tô báo hết xăng, đã tấp vào lề đường gần hồ."),
-            cancelled(5, 2, CAU_GIAY, MOTORBIKE, TOWING, ACCIDENT, HIGH, 2, 9,
+            cancelled(2, CAU_GIAY, MOTORBIKE, TOWING, ACCIDENT, HIGH, 2, 9,
                     "Xe máy bị xe khác quệt đổ, gãy càng trước, người không sao.", "Bên kia đã gọi cứu hộ giúp"));
 
     private final RescueRequestRepository requestRepository;
@@ -227,19 +226,18 @@ public class HistorySeeder {
             log.info("Bỏ qua seed lịch sử: bảng rescue_requests đã có dữ liệu");
             return;
         }
-        Optional<List<User>> users = findAll("091111111", 5);
+        Optional<User> user = userRepository.findByPhone("0911111111");
         Optional<List<User>> companyAccounts = findAll("092222220", 5);
-        if (users.isEmpty() || companyAccounts.isEmpty()) {
-            log.warn("Bỏ qua seed lịch sử: thiếu tài khoản demo 0911111111…15 hoặc công ty C1–C5");
+        if (user.isEmpty() || companyAccounts.isEmpty()) {
+            log.warn("Bỏ qua seed lịch sử: thiếu tài khoản demo 0911111111 hoặc công ty C1–C5");
             return;
         }
         Instant today = clock.instant().truncatedTo(ChronoUnit.DAYS);
         Set<Company> reviewed = new LinkedHashSet<>();
         for (int i = 0; i < SEEDS.size(); i++) {
             Seed seed = SEEDS.get(i);
-            User user = users.get().get(seed.user() - 1);
             User account = companyAccounts.get().get(seed.company() - 1);
-            RescueRequest request = seedOne(seed, user, account, today, STAFF[i % STAFF.length]);
+            RescueRequest request = seedOne(seed, user.get(), account, today, STAFF[i % STAFF.length]);
             if (seed.rating() != null) {
                 reviewRepository.save(new Review(request, seed.rating(), seed.comment(),
                         request.getCompletedAt().plus(Duration.ofHours(2))));

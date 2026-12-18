@@ -76,9 +76,9 @@ class HistorySeedTest extends IntegrationTestBase {
             }
         }
 
-        // Mỗi người dùng 4 yêu cầu, mỗi công ty C1–C5 4 yêu cầu
+        // Một người dùng demo có cả 20 yêu cầu, mỗi công ty C1–C5 4 yêu cầu
         assertThat(requests.stream().collect(Collectors.groupingBy(r -> r.getUser().getPhone(), Collectors.counting()))
-                .values()).hasSize(5).containsOnly(4L);
+                .values()).hasSize(1).containsOnly(20L);
         assertThat(requests.stream().collect(Collectors.groupingBy(r -> r.getCompany().getId(), Collectors.counting()))
                 .values()).hasSize(5).containsOnly(4L);
         // Mọi xe đã về sẵn sàng (trừ xe bảo trì của C6)

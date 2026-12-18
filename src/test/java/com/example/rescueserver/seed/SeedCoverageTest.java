@@ -65,7 +65,8 @@ class SeedCoverageTest extends IntegrationTestBase {
     @Test
     void documentedExamples() {
         assertThat(servingNames(PresetLocation.BACH_KHOA, ServiceCode.TIRE_REPAIR, VehicleType.MOTORBIKE))
-                .containsExactlyInAnyOrder("Cứu hộ Hoàn Kiếm 24/7", "Cứu hộ Thanh Xuân", "Sửa xe lưu động Long Biên");
+                .containsExactlyInAnyOrder("Cứu hộ Hoàn Kiếm 24/7", "Cứu hộ Thanh Xuân", "Sửa xe lưu động Long Biên",
+                        "Cứu hộ Đống Đa 365", "Cứu hộ Hai Bà Trưng 24h");
         assertThat(servingNames(PresetLocation.CAU_GIAY, ServiceCode.TOWING, VehicleType.CAR))
                 .containsExactlyInAnyOrder("Cứu hộ Cầu Giấy", "Cứu hộ Thanh Xuân", "Cứu hộ Hà Đông");
     }
