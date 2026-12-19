@@ -28,4 +28,8 @@ public interface OfferedServiceRepository extends JpaRepository<OfferedService, 
     /** Mọi dòng bảng giá cho (dịch vụ, loại xe), kèm công ty — đầu vào của ghép nối (lọc BR-03 ở strategy). */
     @Query("select s from OfferedService s join fetch s.company where s.serviceCode = :code and s.vehicleType = :type")
     List<OfferedService> findForMatching(@Param("code") ServiceCode code, @Param("type") VehicleType type);
+
+    /** Các dòng bảng giá đang bật của công ty ở trạng thái cho trước — danh sách đội cứu hộ gần (UC-18). */
+    @Query("select s from OfferedService s join fetch s.company c where s.active = true and c.status = :status")
+    List<OfferedService> findActiveByCompanyStatus(@Param("status") CompanyStatus status);
 }

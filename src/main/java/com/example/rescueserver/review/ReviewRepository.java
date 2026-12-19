@@ -21,6 +21,14 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
             """)
     RatingSummary summarize(@Param("companyId") Long companyId);
 
+    /** Đánh giá không bị ẩn của công ty, mới nhất trước — hồ sơ công khai (UC-18). */
+    @Query("""
+            select r from Review r
+            where r.request.company.id = :companyId and r.hidden = false
+            order by r.createdAt desc, r.id desc
+            """)
+    List<Review> findVisibleForCompany(@Param("companyId") Long companyId, Pageable pageable);
+
     /** Danh sách cho admin (UC-42), lọc theo ẩn/hiện (tuỳ chọn), mới nhất trước. */
     @Query("""
             select r from Review r join fetch r.request q join fetch q.company join fetch q.user
