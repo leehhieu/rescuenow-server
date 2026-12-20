@@ -17,7 +17,7 @@ import jakarta.validation.constraints.Size;
 /**
  * Thân {@code POST /api/requests} (UC-10). {@code category}, {@code urgency}, {@code serviceCode} là lựa chọn
  * <b>người dùng đã xác nhận</b> (có thể khác gợi ý AI). Không có trường khoảng cách / giá / ETA: server tự tính.
- * {@code classificationId} thiếu hoặc sai → 422 {@code CLASSIFICATION_INVALID} (kiểm ở service).
+ * {@code classificationId} không bắt buộc (ADR-020); có mà không thuộc người dùng → 422 {@code CLASSIFICATION_INVALID}.
  */
 public record CreateRescueRequest(
         Long classificationId,

@@ -55,7 +55,7 @@ public class RescueRequestService {
     }
 
     /**
-     * Thứ tự kiểm: phân loại thuộc người dùng (422) → BR-04 (422) → công ty còn thoả BR-03 (422). Khoảng cách, giá,
+     * Thứ tự kiểm: phân loại (nếu có) thuộc người dùng (422) → BR-04 (422) → công ty còn thoả BR-03 (422). Khoảng cách, giá,
      * ETA do server tự tính lại bằng đúng hàm của bước tìm kiếm — không nhận từ client.
      */
     @Transactional
@@ -107,9 +107,13 @@ public class RescueRequestService {
         return mapper.toUserDetail(request);
     }
 
+    /**
+     * {@code classificationId} không bắt buộc (ADR-020): yêu cầu tạo từ danh sách công ty hoặc form tự điền không qua
+     * AI. Có thì phải là kết quả phân loại của chính người dùng, nếu không → 422.
+     */
     private AiClassificationLog ownClassification(CurrentUser user, Long classificationId) {
         if (classificationId == null) {
-            throw new ApiException(ErrorCode.CLASSIFICATION_INVALID);
+            return null;
         }
         return classificationRepository.findById(classificationId)
                 .filter(log -> log.getUser().getId().equals(user.id()))
