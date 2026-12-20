@@ -118,4 +118,17 @@ class AssistantPostProcessorTest {
                             e -> assertThat(e.reason()).isEqualTo(FallbackReason.INVALID_RESPONSE));
         }
     }
+
+    @Test
+    void companyHint_isRemovedWhenNoCardsShown_keepingTheRestOfTheSentence() {
+        String reply = "Bạn mô tả rõ hơn được không? Hướng dẫn chỉ mang tính tham khảo, bạn có thể chọn đội cứu hộ "
+                + "trong danh sách bên dưới. Bạn đã ở nơi an toàn chưa?";
+
+        assertThat(AssistantPostProcessor.alignCompanyHint(reply, false, false))
+                .isEqualTo("Bạn mô tả rõ hơn được không? Hướng dẫn chỉ mang tính tham khảo. Bạn đã ở nơi an toàn chưa?");
+        assertThat(AssistantPostProcessor.alignCompanyHint(reply, true, true)).isEqualTo(reply);
+        assertThat(AssistantPostProcessor.alignCompanyHint("1. Dắt xe vào lề.\nBạn có thể chọn đội cứu hộ trong danh "
+                + "sách bên dưới.", true, false))
+                .isEqualTo("1. Dắt xe vào lề.\n\n" + AssistantPostProcessor.NO_COMPANY);
+    }
 }

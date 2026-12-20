@@ -12,6 +12,8 @@ import com.example.rescueserver.common.domain.Urgency;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.Locale;
 import java.util.Set;
 import tools.jackson.core.JacksonException;
@@ -146,5 +148,33 @@ public class AssistantPostProcessor {
 
     private static LlmUnavailableException invalid(String message) {
         return new LlmUnavailableException(FallbackReason.INVALID_RESPONSE, message);
+    }
+
+    /**
+     * Mệnh đề nhắc "chọn đội cứu hộ trong danh sách bên dưới" (do LLM viết hoặc câu mẫu chế độ cơ bản): nhóm 1 là dấu
+     * phẩy nối với mệnh đề trước (vd "Hướng dẫn chỉ mang tính tham khảo, bạn có thể chọn…") để giữ lại mệnh đề đó.
+     */
+    private static final Pattern COMPANY_HINT = Pattern.compile(
+            "([,;]\\s*)?[^.!?\\n,;]*danh sách bên dưới[^.!?\\n]*[.!?]?", Pattern.CASE_INSENSITIVE);
+
+    static final String NO_COMPANY = "Hiện chưa tìm thấy đội cứu hộ phù hợp quanh vị trí bạn chọn; "
+            + "bạn có thể đổi vị trí hoặc thử lại sau.";
+
+    /**
+     * Lời đáp phải khớp với thứ ứng dụng hiển thị: không có thẻ công ty thì bỏ câu nhắc "danh sách bên dưới" (LLM
+     * đôi khi viết cả khi lạc đề hay còn hỏi thêm); cần cứu hộ mà không công ty nào thoả BR-03 thì nói rõ.
+     */
+    public static String alignCompanyHint(String reply, boolean wantedCompanies, boolean hasCompanies) {
+        if (hasCompanies) {
+            return reply;
+        }
+        Matcher m = COMPANY_HINT.matcher(reply);
+        StringBuilder out = new StringBuilder();
+        while (m.find()) {
+            m.appendReplacement(out, m.group(1) != null ? "." : "");
+        }
+        m.appendTail(out);
+        String cleaned = out.toString().replaceAll("[ \\t]{2,}", " ").replaceAll("[ \\t]+\\n", "\n").strip();
+        return wantedCompanies ? (cleaned + "\n\n" + NO_COMPANY).strip() : cleaned;
     }
 }

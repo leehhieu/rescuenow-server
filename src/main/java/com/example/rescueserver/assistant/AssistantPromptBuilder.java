@@ -35,7 +35,8 @@ public class AssistantPromptBuilder {
             - Có cháy, khói, mùi khét, người bị thương, chảy máu, bất tỉnh, người mắc kẹt, trẻ em bị khoá trong xe: câu
               đầu tiên của reply phải bảo gọi ngay 114 (cháy), 115 (cấp cứu) hoặc 113 (công an); urgency = CRITICAL.
             - KHÔNG viết tên, số điện thoại hay giá của bất kỳ công ty cứu hộ nào. Ứng dụng tự hiển thị danh sách đội cứu
-              hộ phù hợp bên dưới câu trả lời; bạn chỉ được nói "bạn có thể chọn đội cứu hộ trong danh sách bên dưới".
+              hộ phù hợp bên dưới câu trả lời; bạn chỉ được nói "bạn có thể chọn đội cứu hộ trong danh sách bên dưới", và chỉ
+              khi needsRescue = true và đã rõ sự cố (không nói câu này khi lạc đề hoặc còn phải hỏi thêm).
             - Không hướng dẫn phá khoá, mở khoá xe hay việc trái pháp luật.
             - Tin nhắn không liên quan đến sự cố xe, giao thông hay an toàn khi đi đường: relevant = false, từ chối lịch
               sự trong một câu và mời người dùng mô tả sự cố xe.

@@ -138,9 +138,13 @@ class AssistantQualitativeEvalTest {
                 long start = System.nanoTime();
                 answer = engine.answer(AssistantInput.masked(history, script.vehicle()));
                 latency = (System.nanoTime() - start) / 1_000_000;
-                history.add(new ChatMessageDto(ChatRole.ASSISTANT, answer.decision().reply()));
+                // Như AssistantService: giả định có thẻ công ty khi trợ lý muốn hiện (CSDL demo có đủ công ty)
+                boolean wanted = answer.decision().actions(props.lowConfidenceThreshold())
+                        .contains(AssistantAction.SHOW_COMPANIES);
+                String shown = AssistantPostProcessor.alignCompanyHint(answer.decision().reply(), wanted, wanted);
+                history.add(new ChatMessageDto(ChatRole.ASSISTANT, shown));
                 md.append("**Người dùng:** ").append(turn).append("\n\n")
-                        .append("**Trợ lý:**\n\n> ").append(answer.decision().reply().replace("\n", "\n> "))
+                        .append("**Trợ lý:**\n\n> ").append(shown.replace("\n", "\n> "))
                         .append("\n\n");
             }
             AssistantDecision d = answer.decision();

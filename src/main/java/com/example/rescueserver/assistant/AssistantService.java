@@ -95,7 +95,9 @@ public class AssistantService {
                 .flatMap(id -> knowledgeBase.find(id).stream())
                 .map(c -> new SourceDto(c.id(), c.title(), c.source()))
                 .toList();
-        return new ChatResponse(decision.reply(), decision.source(), decision.emergency(), actions, suggestion,
+        String reply = AssistantPostProcessor.alignCompanyHint(decision.reply(),
+                actions.contains(AssistantAction.SHOW_COMPANIES), !companies.isEmpty());
+        return new ChatResponse(reply, decision.source(), decision.emergency(), actions, suggestion,
                 companies, sources, decision.relevant() ? saved.getId() : null);
     }
 
