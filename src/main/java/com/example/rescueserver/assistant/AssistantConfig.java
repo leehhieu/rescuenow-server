@@ -5,6 +5,7 @@ import com.example.rescueserver.ai.AiProperties;
 import com.example.rescueserver.ai.DisabledEmbeddingClient;
 import com.example.rescueserver.ai.EmbeddingClient;
 import com.example.rescueserver.ai.GeminiEmbeddingClient;
+import com.example.rescueserver.ai.LlmClient;
 import com.example.rescueserver.ai.RuleBasedIncidentClassifier;
 import java.time.Clock;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -53,6 +54,14 @@ public class AssistantConfig {
     @Bean
     public FallbackAssistant fallbackAssistant(RuleBasedIncidentClassifier ruleClassifier, AiProperties ai) {
         return new FallbackAssistant(ruleClassifier, ai.lowConfidenceThreshold());
+    }
+
+    @Bean
+    public AssistantEngine assistantEngine(KnowledgeRetriever retriever, FallbackAssistant fallbackAssistant,
+                                           RuleBasedIncidentClassifier ruleClassifier, LlmClient llmClient,
+                                           ObjectMapper objectMapper, AssistantProperties properties) {
+        return new AssistantEngine(retriever, new AssistantPromptBuilder(), new AssistantPostProcessor(objectMapper),
+                fallbackAssistant, ruleClassifier, llmClient, properties.topK());
     }
 
     /** Dựng chỉ mục embedding ở luồng nền sau khi khởi động để lượt chat đầu không phải chờ; lỗi thì bỏ qua. */

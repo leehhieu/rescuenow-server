@@ -3,12 +3,7 @@ package com.example.rescueserver.assistant;
 import com.example.rescueserver.ai.AiClassificationLog;
 import com.example.rescueserver.ai.AiClassificationLogRepository;
 import com.example.rescueserver.ai.AiProperties;
-import com.example.rescueserver.ai.ClassificationInput;
 import com.example.rescueserver.ai.ClassificationResult;
-import com.example.rescueserver.ai.FallbackReason;
-import com.example.rescueserver.ai.LlmClient;
-import com.example.rescueserver.ai.LlmUnavailableException;
-import com.example.rescueserver.ai.RuleBasedIncidentClassifier;
 import com.example.rescueserver.ai.TextNormalizer;
 import com.example.rescueserver.assistant.dto.AssistantAction;
 import com.example.rescueserver.assistant.dto.ChatRequest;
@@ -28,30 +23,21 @@ import java.time.Clock;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * UC-17: một lượt trò chuyện với trợ lý AI (chatbot RAG). Luồng: che SĐT/biển số → truy xuất đoạn hướng dẫn →
- * <b>một</b> lời gọi LLM (lời đáp + phân loại sự cố) → hậu xử lý an toàn → nếu đủ điều kiện thì ghép nối công ty
- * (BR-03) → ghi log (chỉ hash, không nguyên văn). LLM lỗi gì cũng chuyển sang {@link FallbackAssistant}; endpoint
- * không bao giờ lỗi 5xx vì AI (NFR-05). Phân loại ở đây chính là "AI phân loại sự cố" bắt buộc của đề.
+ * UC-17: một lượt trò chuyện với trợ lý AI (chatbot RAG). Luồng: che SĐT/biển số → {@link AssistantEngine} (truy
+ * xuất đoạn hướng dẫn → <b>một</b> lời gọi LLM trả lời + phân loại sự cố → hậu xử lý an toàn, lỗi thì chế độ cơ bản)
+ * → nếu đủ điều kiện thì ghép nối công ty (BR-03) → ghi log (chỉ hash, không nguyên văn). Endpoint không bao giờ lỗi
+ * 5xx vì AI (NFR-05). Phân loại ở đây chính là "AI phân loại sự cố" bắt buộc của đề.
  */
 @Service
 public class AssistantService {
 
-    private static final Logger log = LoggerFactory.getLogger(AssistantService.class);
-
-    private final KnowledgeRetriever retriever;
+    private final AssistantEngine engine;
     private final KnowledgeBase knowledgeBase;
-    private final AssistantPromptBuilder promptBuilder = new AssistantPromptBuilder();
-    private final AssistantPostProcessor postProcessor;
-    private final FallbackAssistant fallbackAssistant;
-    private final RuleBasedIncidentClassifier ruleClassifier;
-    private final LlmClient llmClient;
     private final MatchingService matchingService;
     private final AiClassificationLogRepository logRepository;
     private final UserRepository userRepository;
@@ -60,18 +46,12 @@ public class AssistantService {
     private final AssistantProperties properties;
     private final Clock clock;
 
-    public AssistantService(KnowledgeRetriever retriever, KnowledgeBase knowledgeBase,
-                            FallbackAssistant fallbackAssistant, RuleBasedIncidentClassifier ruleClassifier,
-                            LlmClient llmClient, MatchingService matchingService,
+    public AssistantService(AssistantEngine engine, KnowledgeBase knowledgeBase, MatchingService matchingService,
                             AiClassificationLogRepository logRepository, UserRepository userRepository,
                             ObjectMapper objectMapper, AiProperties aiProperties, AssistantProperties properties,
                             Clock clock) {
-        this.retriever = retriever;
+        this.engine = engine;
         this.knowledgeBase = knowledgeBase;
-        this.postProcessor = new AssistantPostProcessor(objectMapper);
-        this.fallbackAssistant = fallbackAssistant;
-        this.ruleClassifier = ruleClassifier;
-        this.llmClient = llmClient;
         this.matchingService = matchingService;
         this.logRepository = logRepository;
         this.userRepository = userRepository;
@@ -89,13 +69,9 @@ public class AssistantService {
         long start = System.nanoTime();
         AssistantInput input = AssistantInput.masked(request.messages(), request.vehicleType());
 
-        ClassificationResult ruleGuess = ruleClassifier.classify(
-                new ClassificationInput(input.allUserText(), input.vehicleType()));
-        KnowledgeRetriever.Retrieval retrieval = retriever.retrieve(
-                new KnowledgeRetriever.Query(input.retrievalText(), ruleGuess.category(), input.vehicleType(),
-                        properties.topK()));
-
-        AssistantDecision decision = decide(input, retrieval.chunks());
+        AssistantEngine.Answer answer = engine.answer(input);
+        AssistantDecision decision = answer.decision();
+        KnowledgeRetriever.Retrieval retrieval = answer.retrieval();
         double threshold = aiProperties.lowConfidenceThreshold();
         List<AssistantAction> actions = decision.actions(threshold);
 
@@ -121,22 +97,6 @@ public class AssistantService {
                 .toList();
         return new ChatResponse(decision.reply(), decision.source(), decision.emergency(), actions, suggestion,
                 companies, sources, decision.relevant() ? saved.getId() : null);
-    }
-
-    /** LLM trước; lỗi bất kỳ → chế độ cơ bản kèm lý do. */
-    private AssistantDecision decide(AssistantInput input, List<KnowledgeChunk> chunks) {
-        try {
-            String raw = llmClient.complete(promptBuilder.build(input, chunks));
-            return postProcessor.process(raw, input, chunks);
-        } catch (LlmUnavailableException e) {
-            if (e.reason() != FallbackReason.LLM_DISABLED) {
-                log.warn("Trợ lý: LLM không dùng được ({}): {} — chế độ cơ bản", e.reason(), e.getMessage());
-            }
-            return fallbackAssistant.reply(input, chunks, e.reason());
-        } catch (RuntimeException e) {
-            log.error("Trợ lý: lỗi không lường trước khi gọi LLM — chế độ cơ bản", e);
-            return fallbackAssistant.reply(input, chunks, FallbackReason.UNEXPECTED_ERROR);
-        }
     }
 
     private static ClassificationResult toResult(AssistantDecision d) {
