@@ -23,7 +23,7 @@ public enum ErrorCode {
     COMPANY_NOT_ELIGIBLE(422, "Đơn vị này hiện không thể phục vụ, vui lòng chọn đơn vị khác"),
     VEHICLE_NOT_AVAILABLE(422, "Xe đã chọn không sẵn sàng"),
     REVIEW_NOT_ALLOWED(422, "Chỉ đánh giá được sau khi dịch vụ hoàn tất"),
-    CLASSIFICATION_INVALID(422, "Kết quả phân tích không hợp lệ, vui lòng phân tích lại"),
+    CLASSIFICATION_INVALID(422, "Gợi ý của trợ lý AI không còn hợp lệ, vui lòng kiểm tra lại thông tin"),
     INTERNAL_ERROR(500, "Đã có lỗi xảy ra, vui lòng thử lại sau");
 
     private final int status;

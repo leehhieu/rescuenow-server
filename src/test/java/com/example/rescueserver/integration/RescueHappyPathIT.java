@@ -134,5 +134,9 @@ class RescueHappyPathIT extends IntegrationFlowBase {
         assertThat((Map<String, Object>) aiMetrics.json("$.bySource")).containsEntry("LLM", 1);
         assertThat(aiMetrics.doubleAt("$.correctionRate")).isEqualTo(0.0);
         assertThat(aiMetrics.doubleAt("$.fallbackRate")).isEqualTo(0.0);
+        assertThat(aiMetrics.longAt("$.chatTurns")).isEqualTo(1);
+        assertThat(aiMetrics.doubleAt("$.chatToRequestRate")).isEqualTo(1.0);
+        assertThat(aiMetrics.doubleAt("$.serviceKeptRate")).isEqualTo(1.0);   // gửi đúng dịch vụ trợ lý gợi ý
+        assertThat(aiMetrics.doubleAt("$.offlineCategoryAccuracy")).isEqualTo(0.98);
     }
 }
