@@ -79,8 +79,10 @@ public class GeminiLlmClient implements LlmClient {
         }
         Map<String, Object> request = new LinkedHashMap<>();
         request.put("systemInstruction", Map.of("parts", List.of(Map.of("text", prompt.systemInstruction()))));
-        request.put("contents", List.of(Map.of("role", "user",
-                "parts", List.of(Map.of("text", prompt.userText())))));
+        request.put("contents", prompt.turns().stream()
+                .map(turn -> Map.of("role", turn.role() == LlmPrompt.Role.USER ? "user" : "model",
+                        "parts", List.of(Map.of("text", turn.text()))))
+                .toList());
         request.put("generationConfig", generationConfig);
         return request;
     }

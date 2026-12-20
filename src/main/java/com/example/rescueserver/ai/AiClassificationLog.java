@@ -80,6 +80,18 @@ public class AiClassificationLog {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    /** {@code null} ở bản ghi trước P14 (coi như {@code FORM}). */
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(length = 10)
+    private AiChannel channel;
+
+    /** Chỉ có ở lượt chat. */
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "retrieval_source", length = 10)
+    private RetrievalSource retrievalSource;
+
     protected AiClassificationLog() {
         // cho JPA
     }
@@ -97,6 +109,18 @@ public class AiClassificationLog {
         this.fallbackReason = result.fallbackReason();
         this.latencyMs = latencyMs;
         this.createdAt = createdAt;
+        this.channel = AiChannel.FORM;
+    }
+
+    /** Log một lượt chat với trợ lý AI (UC-17). */
+    public static AiClassificationLog chat(User user, String inputHash, VehicleType vehicleType,
+                                           ClassificationResult result, String resultJson, int latencyMs,
+                                           RetrievalSource retrievalSource, Instant createdAt) {
+        AiClassificationLog log = new AiClassificationLog(user, inputHash, vehicleType, result, resultJson, latencyMs,
+                createdAt);
+        log.channel = AiChannel.CHAT;
+        log.retrievalSource = retrievalSource;
+        return log;
     }
 
     public Long getId() {
@@ -145,5 +169,13 @@ public class AiClassificationLog {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public AiChannel getChannel() {
+        return channel;
+    }
+
+    public RetrievalSource getRetrievalSource() {
+        return retrievalSource;
     }
 }

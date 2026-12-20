@@ -48,7 +48,7 @@ public class LlmResultPostProcessor {
     }
 
     /** Bỏ rào Markdown ```json … ``` nếu mô hình lỡ bọc kết quả. */
-    static String stripFences(String raw) {
+    public static String stripFences(String raw) {
         if (raw == null) {
             return "";
         }

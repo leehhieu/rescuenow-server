@@ -49,6 +49,13 @@ public class PromptBuilder {
             explanation: MỘT câu tiếng Việt ngắn nêu căn cứ phân loại.
             """;
 
+    /**
+     * Phần định nghĩa loại sự cố + mức khẩn cấp (trích nguyên văn từ {@link #SYSTEM_INSTRUCTION}) — trợ lý AI dùng
+     * lại để hai đường phân loại theo cùng một chuẩn với {@code ai-eval/labeling-guide.md}.
+     */
+    public static final String CLASSIFICATION_RULES = SYSTEM_INSTRUCTION.substring(
+            SYSTEM_INSTRUCTION.indexOf("Loại sự cố (category):"), SYSTEM_INSTRUCTION.indexOf("suggestedServices:"));
+
     /** Ví dụ mẫu lấy từ phần dev (id 11, 90, 117, 145 trong ai-eval/incidents.csv). */
     static final String EXAMPLES = """
             Ví dụ:

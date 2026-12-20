@@ -125,4 +125,30 @@ class GeminiLlmClientTest {
                         MediaType.APPLICATION_JSON));
         assertThat(thinkingClient.complete(prompt)).isEqualTo("{}");
     }
+
+    @Test
+    void multiTurnPrompt_sendsUserAndModelRolesInOrder() {
+        LlmPrompt chat = new LlmPrompt("chỉ dẫn", java.util.List.of(
+                new LlmPrompt.Turn(LlmPrompt.Role.USER, "xe chết máy"),
+                new LlmPrompt.Turn(LlmPrompt.Role.MODEL, "Xe còn nổ không?"),
+                new LlmPrompt.Turn(LlmPrompt.Role.USER, "không nổ")), java.util.Map.of("type", "object"));
+        server.expect(requestTo(URL))
+                .andExpect(jsonPath("$.contents.length()").value(3))
+                .andExpect(jsonPath("$.contents[1].role").value("model"))
+                .andExpect(jsonPath("$.contents[2].role").value("user"))
+                .andExpect(jsonPath("$.contents[2].parts[0].text").value("không nổ"))
+                .andRespond(withSuccess("""
+                        {"candidates": [{"content": {"parts": [{"text": "{}"}]}}]}
+                        """, MediaType.APPLICATION_JSON));
+
+        assertThat(client.complete(chat)).isEqualTo("{}");
+        server.verify();
+    }
+
+    @Test
+    void promptMustEndWithUserTurn() {
+        assertThatThrownBy(() -> new LlmPrompt("x", java.util.List.of(
+                new LlmPrompt.Turn(LlmPrompt.Role.MODEL, "chào")), java.util.Map.of()))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
 }

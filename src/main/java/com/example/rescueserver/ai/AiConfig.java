@@ -47,7 +47,7 @@ public class AiConfig {
     }
 
     /** Timeout kết nối 2 s, đọc {@code app.ai.timeout} (5 s) — NFR-06: phân loại &lt; 6 s kể cả khi LLM treo. */
-    static JdkClientHttpRequestFactory requestFactory(AiProperties properties) {
+    public static JdkClientHttpRequestFactory requestFactory(AiProperties properties) {
         HttpClient httpClient = HttpClient.newBuilder().connectTimeout(properties.connectTimeout()).build();
         JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(httpClient);
         factory.setReadTimeout(properties.timeout());

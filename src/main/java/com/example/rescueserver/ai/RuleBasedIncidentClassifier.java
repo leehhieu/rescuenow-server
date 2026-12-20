@@ -26,7 +26,7 @@ import com.example.rescueserver.common.domain.Urgency;
  */
 public class RuleBasedIncidentClassifier implements IncidentClassifier {
 
-    static final double NO_MATCH_CONFIDENCE = 0.3;
+    public static final double NO_MATCH_CONFIDENCE = 0.3;
     /** Chỉ khớp đúng một từ yếu (trọng số 1) → độ tin cậy tối đa 0.55 (&lt; ngưỡng 0.6) để người dùng tự xác nhận. */
     static final double WEAK_EVIDENCE_CONFIDENCE = 0.55;
     /** Điểm tai nạn tối thiểu để ưu tiên ACCIDENT hơn loại có điểm cao hơn. */
