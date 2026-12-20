@@ -6,6 +6,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+import com.example.rescueserver.ai.AiChannel;
 import com.example.rescueserver.ai.AiSource;
 import com.example.rescueserver.ai.FallbackReason;
 import com.example.rescueserver.common.domain.ServiceCode;
@@ -183,6 +184,30 @@ public class StatsQueries {
         return em.createQuery("select count(l) from AiClassificationLog l where l.confidence < :threshold", Long.class)
                 .setParameter("threshold", threshold)
                 .getSingleResult();
+    }
+
+    /** Số lượt chat với trợ lý AI (UC-17) — mỗi lượt một dòng log {@code channel = CHAT}. */
+    public long chatTurns() {
+        return em.createQuery("select count(l) from AiClassificationLog l where l.channel = :chat", Long.class)
+                .setParameter("chat", AiChannel.CHAT)
+                .getSingleResult();
+    }
+
+    /** Yêu cầu tạo từ thẻ công ty của trợ lý (tham chiếu một lượt chat). */
+    public long requestsFromChat() {
+        return em.createQuery("""
+                        select count(r) from RescueRequest r join r.classification c where c.channel = :chat
+                        """, Long.class)
+                .setParameter("chat", AiChannel.CHAT)
+                .getSingleResult();
+    }
+
+    /** Dịch vụ người dùng gửi + payload kết quả AI (chứa dịch vụ AI gợi ý) của mọi yêu cầu có phân loại. */
+    public List<Object[]> chosenServiceAndAiResult() {
+        return em.createQuery("""
+                        select r.serviceCode, c.resultJson from RescueRequest r join r.classification c
+                        """, Object[].class)
+                .getResultList();
     }
 
     private static <E extends Enum<E>> Map<E, Long> zeros(Class<E> type) {

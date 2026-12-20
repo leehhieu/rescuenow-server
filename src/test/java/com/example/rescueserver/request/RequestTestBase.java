@@ -57,9 +57,15 @@ public abstract class RequestTestBase extends IntegrationTestBase {
     }
 
     /** Gọi bước phân tích (AI — trong test là luật từ khoá), trả {@code classificationId}. */
+    /**
+     * Một lượt chat với trợ lý AI (UC-17) → {@code classificationId} để form tham chiếu. Profile test không có
+     * {@code AI_API_KEY} nên trợ lý trả lời ở chế độ cơ bản (luật từ khoá: TIRE / MEDIUM).
+     */
     protected long classify(String userToken) throws Exception {
-        String body = call(post("/api/requests/classify"), userToken,
-                "{\"description\": \"Xe máy bị thủng lốp trước cổng trường\", \"vehicleType\": \"MOTORBIKE\"}")
+        String body = call(post("/api/assistant/chat"), userToken, """
+                {"messages": [{"role": "USER", "text": "Xe máy bị thủng lốp trước cổng trường"}],
+                 "vehicleType": "MOTORBIKE", "lat": 21.0050, "lng": 105.8430}
+                """)
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
         return Long.parseLong(body.replaceAll(".*\"classificationId\"\\s*:\\s*(\\d+).*", "$1"));

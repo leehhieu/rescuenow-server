@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * Luồng tích hợp 2 (D4): chế độ suy giảm + hết hạn — LLM hết giờ → hệ thống vẫn phân loại bằng luật (NFR-05) →
+ * Luồng tích hợp 2 (D4): chế độ suy giảm + hết hạn — LLM hết giờ khi chat với trợ lý → vẫn phân loại bằng luật (NFR-05) →
  * người dùng sửa gợi ý rồi gửi (human-in-the-loop, BR-10) → không công ty nào nhận, đồng hồ tua quá thời gian chờ →
  * job chuyển EXPIRED (BR-06) → người dùng gửi lại được (BR-04) trong lúc LLM trả kết quả hỏng → chỉ số AI phản ánh.
  */
@@ -45,9 +45,10 @@ class AiFallbackAndExpiryIT extends IntegrationFlowBase {
         return company.getId();
     }
 
+    /** Một lượt chat với trợ lý (đường AI duy nhất sau P16) — mô tả là tin nhắn đầu. */
     private Response classify(String token, String description) {
-        return api.post("/api/requests/classify", token, """
-                {"description": "%s", "vehicleType": "CAR"}
+        return api.post("/api/assistant/chat", token, """
+                {"messages": [{"role": "USER", "text": "%s"}], "vehicleType": "CAR", "lat": 21.0050, "lng": 105.8430}
                 """.formatted(description)).expect(200);
     }
 
@@ -76,7 +77,7 @@ class AiFallbackAndExpiryIT extends IntegrationFlowBase {
         assertThat(log.getFallbackReason()).isEqualTo(FallbackReason.TIMEOUT);
 
         // 2. Người dùng sửa loại sự cố khác gợi ý của AI rồi gửi
-        String aiCategory = first.json("$.category");
+        String aiCategory = first.json("$.suggestion.category");
         String corrected = "BATTERY".equals(aiCategory) ? "ENGINE" : "BATTERY";
         long requestId = create(user, firstId, FIRST, corrected, companyId).expect(201).id();
         Response created = api.get("/api/requests/" + requestId, user).expect(200);
@@ -101,7 +102,7 @@ class AiFallbackAndExpiryIT extends IntegrationFlowBase {
         fakeLlm.invalidJson();
         Response second = classify(user, SECOND);
         assertThat((String) second.json("$.source")).isEqualTo("RULE");
-        create(user, second.longAt("$.classificationId"), SECOND, second.json("$.category"), companyId)
+        create(user, second.longAt("$.classificationId"), SECOND, second.json("$.suggestion.category"), companyId)
                 .expect(201);
         assertThat(fakeLlm.calls()).isEqualTo(2);
 
@@ -113,6 +114,10 @@ class AiFallbackAndExpiryIT extends IntegrationFlowBase {
         assertThat(metrics.longAt("$.fallbackReasons.INVALID_RESPONSE")).isEqualTo(1);
         assertThat(metrics.longAt("$.requestsWithAi")).isEqualTo(2);
         assertThat(metrics.doubleAt("$.correctionRate")).isEqualTo(0.5);   // 1 trong 2 yêu cầu sửa gợi ý
+        // P16: cả hai lần phân loại là lượt chat, cả hai dẫn tới yêu cầu; dịch vụ JUMP_START được giữ nguyên
+        assertThat(metrics.longAt("$.chatTurns")).isEqualTo(2);
+        assertThat(metrics.longAt("$.requestsFromChat")).isEqualTo(2);
+        assertThat(metrics.doubleAt("$.chatToRequestRate")).isEqualTo(1.0);
 
         Response adminStats = api.get("/api/admin/stats", admin).expect(200);
         assertThat(adminStats.longAt("$.requestsByStatus.EXPIRED")).isEqualTo(1);

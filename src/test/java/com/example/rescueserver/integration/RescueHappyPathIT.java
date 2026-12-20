@@ -46,16 +46,19 @@ class RescueHappyPathIT extends IntegrationFlowBase {
                 {"plateNo": "29C-999.99", "vehicleKind": "SERVICE_VAN", "equipment": "Bộ vá lốp", "status": "AVAILABLE"}
                 """).expect(201).id();
 
-        // 3. Người dùng đăng ký, đăng nhập; AI phân loại bằng LLM (giả) → TIRE / MEDIUM / 0.9
+        // 3. Người dùng đăng ký, đăng nhập; chat với trợ lý AI, LLM (giả) phân loại → TIRE / MEDIUM / 0.9 + thẻ công ty
         api.registerUser("Nguyễn Văn An", "0911111111", FLOW_PASSWORD);
         String user = api.login("0911111111", FLOW_PASSWORD);
-        fakeLlm.respondWith(FakeLlmClient.result("TIRE", "MEDIUM", 0.9, "TIRE_REPAIR", "TIRE_REPLACE"));
-        Response classified = api.post("/api/requests/classify", user, """
-                {"description": "%s", "vehicleType": "MOTORBIKE"}
+        fakeLlm.respondWith(FakeLlmClient.chat("1. Dắt xe vào lề.", true, "TIRE", "MEDIUM", "TIRE_REPAIR", 0.9,
+                true, "tire-flat-motorbike"));
+        Response classified = api.post("/api/assistant/chat", user, """
+                {"messages": [{"role": "USER", "text": "%s"}], "vehicleType": "MOTORBIKE",
+                 "lat": 21.0050, "lng": 105.8430}
                 """.formatted(DESCRIPTION)).expect(200);
         assertThat((String) classified.json("$.source")).isEqualTo("LLM");
-        assertThat((String) classified.json("$.category")).isEqualTo("TIRE");
-        assertThat((Boolean) classified.json("$.lowConfidence")).isFalse();
+        assertThat((String) classified.json("$.suggestion.category")).isEqualTo("TIRE");
+        assertThat((Boolean) classified.json("$.suggestion.lowConfidence")).isFalse();
+        assertThat(classified.longAt("$.companies[0].companyId")).isEqualTo(companyId);
         assertThat(fakeLlm.calls()).isEqualTo(1);
         long classificationId = classified.longAt("$.classificationId");
 
