@@ -131,4 +131,12 @@ class AssistantPostProcessorTest {
                 + "sách bên dưới.", true, false))
                 .isEqualTo("1. Dắt xe vào lề.\n\n" + AssistantPostProcessor.NO_COMPANY);
     }
+
+    @Test
+    void inlineNumberedSteps_areBrokenIntoLines_butNotNumbers() {
+        assertThat(AssistantPostProcessor.breakNumberedSteps(
+                "Bạn làm như sau: 1. Giảm ga. 2. Tấp vào lề. Giá khoảng 1.500 đồng, cách 2,5 km."))
+                .isEqualTo("Bạn làm như sau:\n1. Giảm ga.\n2. Tấp vào lề. Giá khoảng 1.500 đồng, cách 2,5 km.");
+        assertThat(AssistantPostProcessor.breakNumberedSteps("1. A\n2. B")).isEqualTo("1. A\n2. B");
+    }
 }

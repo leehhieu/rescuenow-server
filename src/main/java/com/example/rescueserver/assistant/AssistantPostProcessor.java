@@ -65,7 +65,7 @@ public class AssistantPostProcessor {
             confidence = 0;
             needsRescue = false;
         }
-        reply = PiiMasker.stripPhones(reply);
+        reply = breakNumberedSteps(PiiMasker.stripPhones(reply));
         if (urgency == Urgency.CRITICAL && !mentionsEmergencyNumber(reply)) {
             reply = EMERGENCY_LINE + "\n" + reply;
         }
@@ -176,5 +176,13 @@ public class AssistantPostProcessor {
         m.appendTail(out);
         String cleaned = out.toString().replaceAll("[ \\t]{2,}", " ").replaceAll("[ \\t]+\\n", "\n").strip();
         return wantedCompanies ? (cleaned + "\n\n" + NO_COMPANY).strip() : cleaned;
+    }
+
+    /** " 2. " giữa câu (bước đánh số LLM viết liền một đoạn) — không khớp số thập phân "2,5" hay "1.500". */
+    private static final Pattern INLINE_STEP = Pattern.compile("(?<=\\S)[ \\t]+(?=(?:[1-9]|1[0-9])\\. \\S)");
+
+    /** Mỗi bước "1.", "2."… một dòng để app hiện thành danh sách dễ đọc. */
+    static String breakNumberedSteps(String reply) {
+        return INLINE_STEP.matcher(reply).replaceAll("\n");
     }
 }
