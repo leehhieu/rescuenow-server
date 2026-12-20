@@ -23,6 +23,8 @@ abstract class IntegrationFlowBase extends IntegrationTestBase {
     protected MutableClock mutableClock;
     @Autowired
     protected FakeLlmClient fakeLlm;
+    @Autowired
+    protected FakeEmbeddingClient fakeEmbedding;
 
     protected ApiTestClient api;
 
@@ -30,6 +32,7 @@ abstract class IntegrationFlowBase extends IntegrationTestBase {
     void setUpFlow() {
         mutableClock.set(Instant.now().truncatedTo(ChronoUnit.SECONDS));
         fakeLlm.reset();
+        fakeEmbedding.reset();
         api = new ApiTestClient(mvc);
     }
 }

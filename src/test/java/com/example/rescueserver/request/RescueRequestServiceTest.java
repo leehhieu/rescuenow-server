@@ -74,18 +74,28 @@ class RescueRequestServiceTest extends RequestTestBase {
     }
 
     @Test
-    void classificationOfAnotherUser_orMissing_returns422() throws Exception {
+    void classificationOfAnotherUser_returns422() throws Exception {
         UserFixture other = user("0911111112");
         long othersClassification = classify(other.token());
 
         call(post("/api/requests"), user.token(), createBody(othersClassification, company.company().getId()))
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.code").value("CLASSIFICATION_INVALID"));
-        call(post("/api/requests"), user.token(),
-                createBody(0, company.company().getId()).replace("\"classificationId\": 0,", ""))
+        call(post("/api/requests"), user.token(), createBody(987654, company.company().getId()))
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.code").value("CLASSIFICATION_INVALID"));
         assertThat(requestRepository.count()).isZero();
+    }
+
+    /** ADR-020: yêu cầu tạo không qua AI (form tự điền, danh sách công ty) không có classificationId. */
+    @Test
+    void missingClassification_isAllowed_andStoredWithoutAi() throws Exception {
+        call(post("/api/requests"), user.token(),
+                createBody(0, company.company().getId()).replace("\"classificationId\": 0,", ""))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.ai").doesNotExist());
+        assertThat(requestRepository.findAll()).singleElement()
+                .satisfies(r -> assertThat(r.getClassification()).isNull());
     }
 
     @Test

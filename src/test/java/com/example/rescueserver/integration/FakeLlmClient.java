@@ -20,6 +20,7 @@ public class FakeLlmClient implements LlmClient {
     private volatile Mode mode = Mode.OK;
     private volatile String okResponse;
     private final AtomicInteger calls = new AtomicInteger();
+    private volatile LlmPrompt lastPrompt;
 
     public void respondWith(String json) {
         this.mode = Mode.OK;
@@ -38,15 +39,22 @@ public class FakeLlmClient implements LlmClient {
         return calls.get();
     }
 
+    /** Prompt của lần gọi gần nhất (kiểm dữ liệu gửi cho LLM, vd đã che SĐT). */
+    public LlmPrompt lastPrompt() {
+        return lastPrompt;
+    }
+
     public void reset() {
         mode = Mode.OK;
         okResponse = null;
         calls.set(0);
+        lastPrompt = null;
     }
 
     @Override
     public String complete(LlmPrompt prompt) {
         calls.incrementAndGet();
+        lastPrompt = prompt;
         return switch (mode) {
             case OK -> {
                 if (okResponse == null) {
@@ -66,5 +74,15 @@ public class FakeLlmClient implements LlmClient {
                  "explanation": "Kết quả giả cho test tích hợp"}
                 """.formatted(category, urgency,
                 String.join(", ", Arrays.stream(services).map(s -> "\"" + s + "\"").toList()), confidence);
+    }
+
+    /** JSON đúng schema mà {@code AssistantPostProcessor} chấp nhận (một lượt chat). */
+    public static String chat(String reply, boolean relevant, String category, String urgency, String serviceCode,
+                              double confidence, boolean needsRescue, String... sources) {
+        return """
+                {"reply": "%s", "relevant": %s, "category": "%s", "urgency": "%s", "serviceCode": "%s",
+                 "confidence": %s, "needsRescue": %s, "sources": [%s]}
+                """.formatted(reply, relevant, category, urgency, serviceCode, confidence, needsRescue,
+                String.join(", ", Arrays.stream(sources).map(s -> "\"" + s + "\"").toList()));
     }
 }

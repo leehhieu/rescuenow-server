@@ -7,7 +7,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 
-/** Thay đồng hồ và LLM của ứng dụng bằng bản điều khiển được ({@code @Primary} thắng bean thật khi tiêm). */
+/** Thay đồng hồ, LLM và embedding của ứng dụng bằng bản điều khiển được ({@code @Primary} thắng bean thật khi tiêm). */
 @TestConfiguration
 public class IntegrationTestConfig {
 
@@ -21,5 +21,11 @@ public class IntegrationTestConfig {
     @Primary
     public FakeLlmClient fakeLlmClient() {
         return new FakeLlmClient();
+    }
+
+    @Bean
+    @Primary
+    public FakeEmbeddingClient fakeEmbeddingClient() {
+        return new FakeEmbeddingClient();
     }
 }

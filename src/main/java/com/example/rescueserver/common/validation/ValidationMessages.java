@@ -54,6 +54,11 @@ public final class ValidationMessages {
     public static final String ACCOUNT_REQUIRED = "Vui lòng nhập thông tin tài khoản";
     public static final String COMPANY_REQUIRED = "Vui lòng nhập thông tin công ty";
 
+    public static final String CHAT_MESSAGES = "Hội thoại phải có từ 1 đến 10 tin nhắn";
+    public static final String CHAT_TEXT = "Tin nhắn phải từ 1 đến 500 ký tự";
+    public static final String CHAT_ROLE_REQUIRED = "Thiếu vai trò của tin nhắn";
+    public static final String CHAT_LAST_MESSAGE = "Tin nhắn cuối phải là của người dùng";
+
     private ValidationMessages() {
     }
 
