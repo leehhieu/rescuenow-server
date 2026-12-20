@@ -1,5 +1,20 @@
 package com.example.rescueserver.ai;
 
+import com.example.rescueserver.assistant.AssistantDecision;
+import com.example.rescueserver.assistant.AssistantEngine;
+import com.example.rescueserver.assistant.AssistantInput;
+import com.example.rescueserver.assistant.AssistantPostProcessor;
+import com.example.rescueserver.assistant.AssistantPromptBuilder;
+import com.example.rescueserver.assistant.AssistantProperties;
+import com.example.rescueserver.assistant.EmbeddingRetriever;
+import com.example.rescueserver.assistant.FallbackAssistant;
+import com.example.rescueserver.assistant.FallbackRetriever;
+import com.example.rescueserver.assistant.KeywordRetriever;
+import com.example.rescueserver.assistant.KnowledgeBase;
+import com.example.rescueserver.assistant.KnowledgeRetriever;
+import com.example.rescueserver.assistant.PiiMasker;
+import com.example.rescueserver.assistant.dto.ChatMessageDto;
+import com.example.rescueserver.assistant.dto.ChatRole;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
@@ -12,6 +27,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Set;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
@@ -33,7 +49,8 @@ import tools.jackson.databind.json.JsonMapper;
  *
  * <p>Đo ba bộ: (a) luật; (b) LLM thuần — chỉ khi có {@code AI_API_KEY}, giãn {@code eval.llm.delay-ms} (mặc định
  * 4500 ms) giữa các lời gọi để không vượt hạn mức free tier, lỗi tính là lỗi (không fallback); (c) chuỗi như
- * production {@code Fallback(LLM, luật)} (không cache).
+ * form cũ {@code Fallback(LLM, luật)} (không cache); (d) đường chat của trợ lý AI (P14). Chọn bộ bằng
+ * {@code -Deval.runs=rule,chat} để tiết kiệm hạn mức.
  */
 @Tag("eval")
 class AiEvaluationTest {
@@ -71,6 +88,7 @@ class AiEvaluationTest {
         String model = env.getProperty("AI_MODEL", "").trim();
         long delayMs = Long.parseLong(System.getProperty("eval.llm.delay-ms", "4500"));
 
+        Set<String> wanted = Set.of(System.getProperty("eval.runs", "rule,llm,chain,chat").split(","));
         RuleBasedIncidentClassifier rule = new RuleBasedIncidentClassifier();
         List<Run> runs = new ArrayList<>();
         runs.add(new Run("rule", "Luật từ khoá (RULE)", runAll(rule, samples, 0)));
@@ -83,9 +101,17 @@ class AiEvaluationTest {
                     mapper, props.baseUrl(), apiKey, model, props.thinkingLevel());
             IncidentClassifier llm = new LlmIncidentClassifier(new PromptBuilder(), client,
                     new LlmResultPostProcessor(mapper));
-            runs.add(new Run("llm", "LLM thuần (" + model + ")", runAll(llm, samples, delayMs)));
-            runs.add(new Run("chain", "Chuỗi production Fallback(LLM, luật)",
-                    runAll(new FallbackIncidentClassifier(llm, rule), samples, delayMs)));
+            if (wanted.contains("llm")) {
+                runs.add(new Run("llm", "LLM thuần — form cũ (" + model + ")", runAll(llm, samples, delayMs)));
+            }
+            if (wanted.contains("chain")) {
+                runs.add(new Run("chain", "Chuỗi form cũ Fallback(LLM, luật)",
+                        runAll(new FallbackIncidentClassifier(llm, rule), samples, delayMs)));
+            }
+            if (wanted.contains("chat")) {
+                runs.add(new Run("chat", "Trợ lý AI — đường chat production (tin đầu = mô tả)",
+                        runAll(chatPath(props, env, mapper, client, rule), samples, delayMs)));
+            }
         }
 
         Path outDir = split.equals("test") ? Path.of("..", "ai-eval") : Path.of("..", "ai-eval", split);
@@ -94,6 +120,32 @@ class AiEvaluationTest {
             writePredictions(outDir.resolve("predictions-" + run.name() + ".csv"), run);
         }
         Files.writeString(outDir.resolve("report.md"), report(split, samples, runs, model), StandardCharsets.UTF_8);
+    }
+
+    /**
+     * Phân loại qua đúng pipeline của trợ lý AI ({@link AssistantEngine}: truy xuất embedding → từ khoá, một lời gọi
+     * LLM, hậu xử lý, chế độ cơ bản khi lỗi) — mỗi mô tả là tin nhắn đầu tiên của một hội thoại mới.
+     */
+    private static IncidentClassifier chatPath(AiProperties props, Properties env, JsonMapper mapper, LlmClient client,
+                                               RuleBasedIncidentClassifier rule) {
+        AssistantProperties assistant = new AssistantProperties(env.getProperty("AI_EMBEDDING_MODEL", ""), null, null,
+                null, null, null);
+        KnowledgeBase kb = KnowledgeBase.load(KnowledgeBase.DEFAULT_LOCATION);
+        EmbeddingClient embedding = new GeminiEmbeddingClient(
+                RestClient.builder().requestFactory(AiConfig.requestFactory(props)), mapper, props.baseUrl(),
+                props.apiKey(), assistant.embeddingModel(), assistant.embeddingDimensions());
+        KnowledgeRetriever retriever = new FallbackRetriever(new EmbeddingRetriever(kb, embedding,
+                assistant.minSimilarity(), assistant.indexRetryAfter(), java.time.Clock.systemUTC()),
+                new KeywordRetriever(kb));
+        AssistantEngine engine = new AssistantEngine(retriever, new AssistantPromptBuilder(),
+                new AssistantPostProcessor(mapper), new FallbackAssistant(rule, LOW_CONFIDENCE_THRESHOLD), rule, client,
+                assistant.topK());
+        return input -> {
+            AssistantDecision d = engine.answer(new AssistantInput(List.of(new ChatMessageDto(ChatRole.USER,
+                    PiiMasker.mask(input.description()))), input.vehicleType())).decision();
+            return new ClassificationResult(d.category(), d.urgency(), List.of(d.serviceCode()), d.confidence(),
+                    "", d.source(), d.fallbackReason());
+        };
     }
 
     // ---------------------------------------------------------------- chạy
