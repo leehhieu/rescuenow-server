@@ -106,6 +106,51 @@ class AssistantControllerTest extends RequestTestBase {
         assertThat(onlyLog().getFallbackReason()).isEqualTo(FallbackReason.TIMEOUT);
     }
 
+    /** QA-08, ADR-022: tin quá ngắn thì hỏi thêm, không tốn lượt gọi LLM / embedding, không tính là fallback. */
+    @ParameterizedTest
+    @ValueSource(strings = {"ab", "hi", "?", "alo"})
+    void tooShortMessage_asksMore_withoutCallingLlm(String text) throws Exception {
+        chat(text)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.reply").value(FallbackAssistant.TOO_SHORT))
+                .andExpect(jsonPath("$.source").value("RULE"))
+                .andExpect(jsonPath("$.basicMode").value(false))
+                .andExpect(jsonPath("$.actions.length()").value(1))
+                .andExpect(jsonPath("$.actions[0]").value("ASK_MORE"))
+                .andExpect(jsonPath("$.companies").isEmpty());
+
+        assertThat(fakeLlm.calls()).isZero();
+        assertThat(onlyLog().getFallbackReason()).isNull();
+        assertThat(onlyLog().getRetrievalSource()).isEqualTo(RetrievalSource.NONE);
+    }
+
+    /** Lời kêu cứu ngắn không bị chặn bởi luật "tin quá ngắn". */
+    @ParameterizedTest
+    @ValueSource(strings = {"cháy", "Cứu!", "SOS", "114"})
+    void shortDistressMessage_stillCallsLlm(String text) throws Exception {
+        fakeLlm.respondWith(FakeLlmClient.chat("Rời xa xe ngay.", true, "OTHER", "CRITICAL", "TOWING", 0.8, true));
+
+        chat(text)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.source").value("LLM"))
+                .andExpect(jsonPath("$.emergency").value(true));
+        assertThat(fakeLlm.calls()).isEqualTo(1);
+    }
+
+    /** Trả lời ngắn giữa cuộc trò chuyện đã có mô tả thì vẫn cần LLM hiểu ngữ cảnh. */
+    @Test
+    void shortReplyInsideConversation_stillCallsLlm() throws Exception {
+        fakeLlm.respondWith(FakeLlmClient.chat("Bạn thử đề lại nhé.", true, "ENGINE", "MEDIUM", "ONSITE_REPAIR", 0.8,
+                true));
+
+        chat(user.token(), """
+                [{"role": "USER", "text": "Xe của tôi kêu lạ rồi dừng hẳn"},
+                 {"role": "ASSISTANT", "text": "Xe còn đề được không?"},
+                 {"role": "USER", "text": "có"}]
+                """).andExpect(status().isOk()).andExpect(jsonPath("$.source").value("LLM"));
+        assertThat(fakeLlm.calls()).isEqualTo(1);
+    }
+
     /** Lỗi #18: gợi ý nhanh có sẵn trên app bấm lúc không có LLM vẫn phải ra thẻ công ty. */
     @ParameterizedTest
     @ValueSource(strings = {"Xe thủng lốp", "Xe không nổ máy", "Hết xăng", "Xe bị ngập nước"})

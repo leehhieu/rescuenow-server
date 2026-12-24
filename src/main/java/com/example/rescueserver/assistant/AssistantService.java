@@ -97,8 +97,8 @@ public class AssistantService {
                 .toList();
         String reply = AssistantPostProcessor.alignCompanyHint(decision.reply(),
                 actions.contains(AssistantAction.SHOW_COMPANIES), !companies.isEmpty());
-        return new ChatResponse(reply, decision.source(), decision.emergency(), actions, suggestion,
-                companies, sources, decision.relevant() ? saved.getId() : null);
+        return new ChatResponse(reply, decision.source(), decision.fallbackReason() != null, decision.emergency(),
+                actions, suggestion, companies, sources, decision.relevant() ? saved.getId() : null);
     }
 
     private static ClassificationResult toResult(AssistantDecision d) {

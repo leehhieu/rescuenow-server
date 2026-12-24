@@ -5,6 +5,7 @@ import com.example.rescueserver.ai.FallbackReason;
 import com.example.rescueserver.ai.LlmClient;
 import com.example.rescueserver.ai.LlmUnavailableException;
 import com.example.rescueserver.ai.RuleBasedIncidentClassifier;
+import com.example.rescueserver.common.domain.Urgency;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,7 +13,7 @@ import org.slf4j.LoggerFactory;
 /**
  * Lõi một lượt chat, không phụ thuộc Spring hay CSDL (service và bộ đánh giá {@code ai-eval} dùng chung): truy xuất
  * đoạn hướng dẫn → một lời gọi LLM → hậu xử lý; LLM lỗi gì cũng chuyển sang {@link FallbackAssistant}. Không bao giờ
- * ném lỗi vì AI (NFR-05).
+ * ném lỗi vì AI (NFR-05). Tin quá ngắn, không khớp từ khoá nào thì hỏi thêm ngay, không gọi LLM / embedding (ADR-022).
  */
 public class AssistantEngine {
 
@@ -44,6 +45,10 @@ public class AssistantEngine {
 
     public Answer answer(AssistantInput input) {
         var ruleGuess = ruleClassifier.classify(new ClassificationInput(input.allUserText(), input.vehicleType()));
+        if (input.tooShort() && ruleGuess.confidence() <= RuleBasedIncidentClassifier.NO_MATCH_CONFIDENCE
+                && ruleGuess.urgency() != Urgency.CRITICAL) {
+            return new Answer(fallbackAssistant.askForDetail(ruleGuess), KnowledgeRetriever.Retrieval.none());
+        }
         KnowledgeRetriever.Retrieval retrieval = retriever.retrieve(new KnowledgeRetriever.Query(
                 input.retrievalText(), ruleGuess.category(), input.vehicleType(), topK));
         return new Answer(decide(input, retrieval.chunks()), retrieval);

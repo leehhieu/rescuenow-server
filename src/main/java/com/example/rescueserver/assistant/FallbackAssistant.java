@@ -24,6 +24,8 @@ public class FallbackAssistant {
     static final String CHOOSE_COMPANY = "Bạn có thể chọn đội cứu hộ trong danh sách bên dưới.";
     static final String ASK_MORE = "Bạn mô tả rõ hơn giúp mình: xe bị gì (lốp, máy, ắc quy, xăng, chìa khoá...), "
             + "xe còn nổ máy không, bạn đã ở nơi an toàn chưa?";
+    static final String TOO_SHORT = "Tin nhắn hơi ngắn nên mình chưa rõ sự cố. " + ASK_MORE
+            + "\nNếu đang nguy hiểm, hãy gọi ngay 115 (cấp cứu), 114 (cứu hoả) hoặc 113 (công an).";
     static final String OFF_TOPIC = "Mình chỉ hỗ trợ sự cố xe trên đường. Bạn hãy mô tả sự cố (vd: xe thủng lốp, "
             + "không nổ máy, hết xăng) để mình hướng dẫn và gợi ý đội cứu hộ gần nhất.";
 
@@ -33,6 +35,15 @@ public class FallbackAssistant {
     public FallbackAssistant(RuleBasedIncidentClassifier ruleClassifier, double lowConfidenceThreshold) {
         this.ruleClassifier = ruleClassifier;
         this.lowConfidenceThreshold = lowConfidenceThreshold;
+    }
+
+    /**
+     * Tin quá ngắn: hỏi thêm mà không cần LLM (ADR-022). {@code fallbackReason = null} vì AI không hỏng — app không hiện
+     * nhãn "chế độ cơ bản" và lượt này không tính vào tỉ lệ fallback.
+     */
+    public AssistantDecision askForDetail(ClassificationResult rule) {
+        return new AssistantDecision(TOO_SHORT, true, rule.category(), rule.urgency(),
+                rule.category().defaultServices().getFirst(), rule.confidence(), false, List.of(), AiSource.RULE, null);
     }
 
     public AssistantDecision reply(AssistantInput input, List<KnowledgeChunk> chunks, FallbackReason reason) {
