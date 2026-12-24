@@ -10,13 +10,19 @@ import com.example.rescueserver.ai.AiClassificationLog;
 import com.example.rescueserver.ai.AiSource;
 import com.example.rescueserver.ai.FallbackReason;
 import com.example.rescueserver.ai.RetrievalSource;
+import com.example.rescueserver.common.domain.ServiceCode;
+import com.example.rescueserver.common.domain.VehicleType;
 import com.example.rescueserver.common.validation.ValidationMessages;
+import com.example.rescueserver.company.OfferedService;
 import com.example.rescueserver.integration.FakeEmbeddingClient;
 import com.example.rescueserver.integration.FakeLlmClient;
 import com.example.rescueserver.integration.IntegrationTestConfig;
 import com.example.rescueserver.request.RequestTestBase;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.ResultActions;
@@ -98,6 +104,22 @@ class AssistantControllerTest extends RequestTestBase {
                 .andExpect(jsonPath("$.companies[0].companyId").value(company.company().getId()));
 
         assertThat(onlyLog().getFallbackReason()).isEqualTo(FallbackReason.TIMEOUT);
+    }
+
+    /** Lỗi #18: gợi ý nhanh có sẵn trên app bấm lúc không có LLM vẫn phải ra thẻ công ty. */
+    @ParameterizedTest
+    @ValueSource(strings = {"Xe thủng lốp", "Xe không nổ máy", "Hết xăng", "Xe bị ngập nước"})
+    void quickSuggestions_inBasicMode_showCompanies(String suggestion) throws Exception {
+        fakeLlm.timeout();
+        for (ServiceCode code : List.of(ServiceCode.FUEL_DELIVERY, ServiceCode.ONSITE_REPAIR)) {
+            serviceRepository.save(new OfferedService(company.company(), code, VehicleType.MOTORBIKE, 50_000, 5_000, true));
+        }
+
+        chat(suggestion)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.source").value("RULE"))
+                .andExpect(jsonPath("$.actions[0]").value("SHOW_COMPANIES"))
+                .andExpect(jsonPath("$.companies[0].companyId").value(company.company().getId()));
     }
 
     @Test

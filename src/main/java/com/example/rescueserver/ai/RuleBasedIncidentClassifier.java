@@ -17,7 +17,8 @@ import com.example.rescueserver.common.domain.Urgency;
  *
  * <ul>
  *   <li>Điểm mỗi loại = tổng trọng số các cụm khớp; loại = điểm cao nhất, hoà thì theo {@link #TIE_BREAK}; không
- *       khớp gì → {@code OTHER}. Có dấu hiệu tai nạn (điểm ≥ 2) thì luôn là {@code ACCIDENT} (labeling-guide mục 2).</li>
+ *       khớp gì → {@code OTHER}. Điểm cao nhất &lt; 2 mà có triệu chứng chung ("không nổ máy", "xe bị ngập nước") →
+ *       {@code ENGINE}. Có dấu hiệu tai nạn (điểm ≥ 2) thì luôn là {@code ACCIDENT} (labeling-guide mục 2).</li>
  *   <li>Độ tin cậy: không khớp → 0.3; có khớp → {@code 0.5 + 0.4 × (nhất − nhì) / nhất} ∈ [0.5; 0.9]. Mô tả lẫn hai
  *       loại ngang nhau → 0.5 &lt; ngưỡng 0.6 → app bắt người dùng tự chọn (BR-10). Chỉ khớp một từ yếu → ≤ 0.55.</li>
  *   <li>Mức khẩn cấp: CRITICAL nếu có tín hiệu nguy hiểm tính mạng; HIGH nếu là tai nạn hoặc có tín hiệu nguy hiểm vị
@@ -29,6 +30,8 @@ public class RuleBasedIncidentClassifier implements IncidentClassifier {
     public static final double NO_MATCH_CONFIDENCE = 0.3;
     /** Chỉ khớp đúng một từ yếu (trọng số 1) → độ tin cậy tối đa 0.55 (&lt; ngưỡng 0.6) để người dùng tự xác nhận. */
     static final double WEAK_EVIDENCE_CONFIDENCE = 0.55;
+    /** Từ điểm này trở lên là đã có cụm nêu rõ sự cố, không xét triệu chứng chung nữa. */
+    static final int CLEAR_EVIDENCE_SCORE = 2;
     /** Điểm tai nạn tối thiểu để ưu tiên ACCIDENT hơn loại có điểm cao hơn. */
     static final int ACCIDENT_OVERRIDE_SCORE = 2;
 
@@ -66,6 +69,14 @@ public class RuleBasedIncidentClassifier implements IncidentClassifier {
             } else if (score > secondScore) {
                 secondScore = score;
             }
+        }
+        // Chưa cụm nào nêu rõ sự cố → xét tới triệu chứng chung ("không nổ máy", "xe bị ngập nước")
+        List<Keyword> symptoms = KeywordDictionary.matches(text, KeywordDictionary.GENERAL_ENGINE_SYMPTOMS);
+        if (bestScore < CLEAR_EVIDENCE_SCORE && !symptoms.isEmpty()) {
+            secondScore = best == IncidentCategory.ENGINE ? secondScore : bestScore;
+            bestScore = symptoms.stream().mapToInt(Keyword::weight).sum();
+            best = IncidentCategory.ENGINE;
+            bestMatches = symptoms;
         }
         // Hướng dẫn gán nhãn: mô tả có tai nạn / va chạm thì là ACCIDENT dù kèm sự cố khác (chết máy, hỏng lốp…)
         List<Keyword> accident = KeywordDictionary.matches(text,

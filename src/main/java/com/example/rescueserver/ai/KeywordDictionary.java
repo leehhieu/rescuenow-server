@@ -66,6 +66,15 @@ public final class KeywordDictionary {
         CATEGORY_KEYWORDS.put(IncidentCategory.OTHER, List.of());
     }
 
+    /**
+     * Cụm chỉ nêu triệu chứng / hoàn cảnh, chưa nói nguyên nhân → {@code ENGINE} (labeling-guide: chết máy không do hết
+     * xăng hay ắc quy). Tách khỏi danh sách {@code ENGINE} vì chỉ được xét khi chưa có cụm nào nêu rõ sự cố: "đề không
+     * lên, xe không nổ máy" vẫn là {@code BATTERY}. Thêm theo lỗi #18 (chạy tay), không lấy từ phần {@code test}.
+     */
+    static final List<Keyword> GENERAL_ENGINE_SYMPTOMS = List.of(
+            kw("không nổ máy", 2), kw("máy không nổ", 2),
+            kw("xe bị ngập nước", 2), kw("xe máy bị ngập nước", 2), kw("ô tô bị ngập nước", 2));
+
     /** Nguy hiểm tới tính mạng → {@code CRITICAL} (BR-09 dùng mức này để ưu tiên). */
     static final List<Keyword> CRITICAL_SIGNALS = List.of(
             kw("bị thương", 1), kw("chảy máu", 1), kw("bất tỉnh", 1), kw("gãy xương", 1), kw("mắc kẹt", 1),

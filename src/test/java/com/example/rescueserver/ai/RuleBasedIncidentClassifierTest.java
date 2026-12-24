@@ -47,6 +47,35 @@ class RuleBasedIncidentClassifierTest {
         assertThat(result.suggestedServices()).isNotEmpty();
     }
 
+    /** 4 gợi ý nhanh có sẵn trên app ({@code assistant_quick_suggestions}) phải nhận ra được khi không có LLM (lỗi #18). */
+    @ParameterizedTest(name = "{0} → {1}")
+    @CsvSource(delimiter = '|', textBlock = """
+            Xe thủng lốp                                 | TIRE
+            Xe không nổ máy                              | ENGINE
+            Hết xăng                                     | FUEL
+            Xe bị ngập nước                              | ENGINE
+            xe k no may, lop van con cung                | ENGINE
+            Ô tô bị ngập nước dưới hầm                   | ENGINE
+            """)
+    void generalSymptoms_areConfidentEnoughToSuggestCompanies(String description, IncidentCategory expected) {
+        ClassificationResult result = classify(description);
+        assertThat(result.category()).isEqualTo(expected);
+        assertThat(result.confidence()).isGreaterThanOrEqualTo(0.6);
+    }
+
+    /** "Không nổ máy" chỉ là triệu chứng: có cụm nêu nguyên nhân thì theo nguyên nhân (labeling-guide mục 2). */
+    @ParameterizedTest(name = "{0} → {1}")
+    @CsvSource(delimiter = '|', textBlock = """
+            Đề không lên, xe không nổ máy                | BATTERY
+            Cạn xăng nên xe không nổ máy                 | FUEL
+            Xe không nổ máy sau khi va chạm với xe tải   | ACCIDENT
+            """)
+    void namedCause_winsOverGeneralSymptom(String description, IncidentCategory expected) {
+        ClassificationResult result = classify(description);
+        assertThat(result.category()).isEqualTo(expected);
+        assertThat(result.confidence()).isEqualTo(0.9);
+    }
+
     @Test
     void collisionWithBleedingInjury_isAccidentCritical() {
         ClassificationResult result = classify("Va chạm với xe máy, có người bị thương chảy máu");
