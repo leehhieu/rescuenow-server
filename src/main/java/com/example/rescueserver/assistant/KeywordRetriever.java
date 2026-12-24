@@ -26,7 +26,6 @@ public class KeywordRetriever implements KnowledgeRetriever {
     @Override
     public Retrieval retrieve(Query query) {
         NormalizedText text = TextNormalizer.normalize(query.text());
-        boolean accented = hasDiacritics(text.accented());
         record Scored(KnowledgeChunk chunk, int score) {
         }
         List<Scored> scored = new ArrayList<>();
@@ -34,13 +33,7 @@ public class KeywordRetriever implements KnowledgeRetriever {
             if (!chunk.appliesTo(query.vehicleType())) {
                 continue;
             }
-            int keywordScore = 0;
-            for (String keyword : chunk.keywords()) {
-                String phrase = accented ? keyword : TextNormalizer.plain(keyword);
-                if (text.containsPhrase(phrase, accented)) {
-                    keywordScore += keyword.split(" ").length;
-                }
-            }
+            int keywordScore = keywordScore(chunk, text);
             if (keywordScore > 0) {
                 int bonus = query.categoryHint() != null && query.categoryHint() == chunk.category() ? CATEGORY_BONUS : 0;
                 scored.add(new Scored(chunk, keywordScore + bonus));
@@ -52,6 +45,19 @@ public class KeywordRetriever implements KnowledgeRetriever {
                 .map(Scored::chunk)
                 .toList();
         return top.isEmpty() ? Retrieval.none() : new Retrieval(top, RetrievalSource.KEYWORD);
+    }
+
+    /** Tổng số từ của các cụm từ khoá của {@code chunk} có trong tin nhắn; 0 nếu không khớp cụm nào. */
+    static int keywordScore(KnowledgeChunk chunk, NormalizedText text) {
+        boolean accented = hasDiacritics(text.accented());
+        int score = 0;
+        for (String keyword : chunk.keywords()) {
+            String phrase = accented ? keyword : TextNormalizer.plain(keyword);
+            if (text.containsPhrase(phrase, accented)) {
+                score += keyword.split(" ").length;
+            }
+        }
+        return score;
     }
 
     static boolean hasDiacritics(String text) {

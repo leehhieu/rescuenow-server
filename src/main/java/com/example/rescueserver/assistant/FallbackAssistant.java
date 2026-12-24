@@ -7,8 +7,10 @@ import com.example.rescueserver.ai.FallbackReason;
 import com.example.rescueserver.ai.KeywordDictionary;
 import com.example.rescueserver.ai.RuleBasedIncidentClassifier;
 import com.example.rescueserver.ai.TextNormalizer;
+import com.example.rescueserver.ai.TextNormalizer.NormalizedText;
 import com.example.rescueserver.common.domain.ServiceCode;
 import com.example.rescueserver.common.domain.Urgency;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -49,7 +51,8 @@ public class FallbackAssistant {
     public AssistantDecision reply(AssistantInput input, List<KnowledgeChunk> chunks, FallbackReason reason) {
         ClassificationResult rule = ruleClassifier.classify(
                 new ClassificationInput(input.allUserText(), input.vehicleType()));
-        boolean danger = !KeywordDictionary.criticalSignals(TextNormalizer.normalize(input.allUserText())).isEmpty();
+        NormalizedText text = TextNormalizer.normalize(input.allUserText());
+        boolean danger = !KeywordDictionary.criticalSignals(text).isEmpty();
         boolean relevant = danger || rule.confidence() > RuleBasedIncidentClassifier.NO_MATCH_CONFIDENCE
                 || !chunks.isEmpty();
         Urgency urgency = danger ? Urgency.CRITICAL : rule.urgency();
@@ -63,7 +66,7 @@ public class FallbackAssistant {
         }
         List<String> sourceIds = List.of();
         if (!chunks.isEmpty()) {
-            KnowledgeChunk best = chunks.getFirst();
+            KnowledgeChunk best = urgency == Urgency.CRITICAL ? bestForDanger(chunks, text) : chunks.getFirst();
             reply.append("\n\n").append(best.title()).append(":\n").append(best.text())
                     .append("\n\n").append(REFERENCE_NOTE);
             sourceIds = List.of(best.id());
@@ -78,5 +81,16 @@ public class FallbackAssistant {
         return new AssistantDecision(reply.toString(), relevant,
                 relevant ? rule.category() : com.example.rescueserver.common.domain.IncidentCategory.OTHER,
                 urgency, service, confidence, relevant, sourceIds, AiSource.RULE, reason);
+    }
+
+    /**
+     * Ca nguy hiểm: chọn đoạn trùng nhiều từ khoá với tin nhắn nhất, bằng điểm thì giữ thứ tự truy xuất. Không theo thẳng
+     * thứ tự embedding vì vector không phân biệt được phủ định — "có người bị thương" gần nhất với đoạn "không ai bị
+     * thương", và ở chế độ cơ bản không còn LLM đọc hiểu để loại đoạn sai (lỗi #27).
+     */
+    private static KnowledgeChunk bestForDanger(List<KnowledgeChunk> chunks, NormalizedText text) {
+        return chunks.stream()
+                .max(Comparator.comparingInt((KnowledgeChunk chunk) -> KeywordRetriever.keywordScore(chunk, text)))
+                .orElseThrow();
     }
 }
