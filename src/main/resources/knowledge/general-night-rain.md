@@ -2,7 +2,7 @@
 id: general-night-rain
 title: Gặp sự cố ban đêm, trời mưa hoặc nơi vắng
 category: GENERAL
-source: Khuyến cáo an toàn giao thông của Cục CSGT – Bộ Công an (tổng hợp, cần đối chiếu)
+source: Khuyến cáo an toàn giao thông của Cục CSGT – Bộ Công an (tổng hợp)
 keywords: ban đêm, đêm khuya, trời tối, mưa to, mưa lớn, trời mưa, nơi vắng, đường vắng, tầm nhìn kém, sương mù
 ---
 1. Ưu tiên dừng ở nơi có ánh sáng, gần trạm xăng, quán, khu dân cư nếu xe còn đi chậm được một đoạn ngắn an toàn.

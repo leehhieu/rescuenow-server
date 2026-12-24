@@ -2,7 +2,7 @@
 id: engine-flooded
 title: Xe chết máy khi đi qua đường ngập nước
 category: ENGINE
-source: Kinh nghiệm xử lý sự cố của các đơn vị cứu hộ (tổng hợp, cần đối chiếu)
+source: Kinh nghiệm xử lý sự cố của các đơn vị cứu hộ (tổng hợp)
 keywords: ngập nước, lội nước, nước ngập, đường ngập, ngập, nước vào máy, thủy kích, thuỷ kích, xe ngập
 ---
 1. Xe chết máy trong nước: TUYỆT ĐỐI không đề hay đạp nổ lại – nước vào buồng đốt có thể làm hỏng nặng động cơ (thuỷ kích).

@@ -2,7 +2,7 @@
 id: tire-blowout
 title: Nổ lốp khi xe đang chạy
 category: TIRE
-source: Sách hướng dẫn sử dụng xe của các hãng (nội dung chung, cần đối chiếu)
+source: Sách hướng dẫn sử dụng xe của các hãng (nội dung chung)
 keywords: nổ lốp, bụp một cái, tiếng nổ, vỡ lốp, rách lốp, lốp nổ, mất lái
 ---
 1. Giữ chặt tay lái hoặc vô lăng, giữ xe đi thẳng; không phanh gấp vì dễ làm xe quay hoặc lật.

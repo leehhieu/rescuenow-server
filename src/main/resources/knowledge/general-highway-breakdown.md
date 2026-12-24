@@ -2,7 +2,7 @@
 id: general-highway-breakdown
 title: Sự cố trên đường cao tốc
 category: GENERAL
-source: Luật Trật tự, an toàn giao thông đường bộ 2024 và khuyến cáo của Cục CSGT (tổng hợp, cần đối chiếu)
+source: Luật Trật tự, an toàn giao thông đường bộ 2024 và khuyến cáo của Cục CSGT (tổng hợp)
 keywords: cao tốc, đường cao tốc, làn dừng khẩn cấp, dải dừng khẩn cấp, xe chết trên cao tốc, hỏng trên cao tốc
 ---
 1. Bật đèn khẩn cấp, đưa xe vào làn dừng khẩn cấp hoặc sát lề phải nhất có thể; không dừng ở làn xe chạy nếu xe còn đi được.

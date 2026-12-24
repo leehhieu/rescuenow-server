@@ -2,7 +2,7 @@
 id: general-railway
 title: Xe chết máy trên đường ray hoặc đường ngang
 category: GENERAL
-source: Khuyến cáo an toàn giao thông của Cục CSGT – Bộ Công an (tổng hợp, cần đối chiếu)
+source: Khuyến cáo an toàn giao thông của Cục CSGT – Bộ Công an (tổng hợp)
 keywords: đường ray, đường sắt, đường ngang, tàu hỏa, tàu hoả, mắc trên ray, chết máy trên ray
 ---
 1. Đây là tình huống nguy hiểm tính mạng: mọi người ra khỏi xe ngay, không cố đề máy hay đẩy xe nếu không chắc chắn kịp.

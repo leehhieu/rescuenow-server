@@ -2,7 +2,7 @@
 id: general-warning-sign
 title: Đặt biển hoặc vật báo hiệu nguy hiểm phía sau xe
 category: GENERAL
-source: Luật Trật tự, an toàn giao thông đường bộ 2024 và khuyến cáo của Cục CSGT (tổng hợp, cần đối chiếu)
+source: Luật Trật tự, an toàn giao thông đường bộ 2024 và khuyến cáo của Cục CSGT (tổng hợp)
 keywords: biển cảnh báo, tam giác cảnh báo, vật báo hiệu, cảnh báo phía sau, đặt biển, xe phía sau
 ---
 1. Khi xe dừng vì sự cố trên phần đường xe chạy, phải đặt biển cảnh báo (tam giác phản quang) hoặc vật báo hiệu phía sau xe để người lái phía sau kịp nhận biết.

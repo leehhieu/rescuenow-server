@@ -3,7 +3,7 @@ id: engine-chain-broken
 title: Xe máy tuột hoặc đứt xích, dây curoa
 category: ENGINE
 vehicle: MOTORBIKE
-source: Kinh nghiệm xử lý sự cố của các đơn vị cứu hộ (tổng hợp, cần đối chiếu)
+source: Kinh nghiệm xử lý sự cố của các đơn vị cứu hộ (tổng hợp)
 keywords: đứt xích, tuột xích, đứt sên, tuột sên, dây sên, dây xên, đứt dây curoa, dây curoa, curoa, xích
 ---
 1. Thấy xe mất truyền động, tiếng lạch cạch lớn hoặc bánh sau bị kẹt: giảm ga, phanh nhẹ, tấp vào lề.

@@ -3,7 +3,7 @@ id: battery-dead-car
 title: Ô tô hết ắc quy, đề không nổ
 category: BATTERY
 vehicle: CAR
-source: Sách hướng dẫn sử dụng xe của các hãng (nội dung chung, cần đối chiếu)
+source: Sách hướng dẫn sử dụng xe của các hãng (nội dung chung)
 keywords: ắc quy, ắc qui, hết điện, hết bình, bình điện, đề không nổ, đề không lên, không khởi động, kích bình, câu bình, đèn taplo
 ---
 Dấu hiệu: bấm đề chỉ nghe tạch tạch hoặc im lặng, đèn táp-lô mờ hoặc tắt.

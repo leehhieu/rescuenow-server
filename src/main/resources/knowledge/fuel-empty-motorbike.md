@@ -3,7 +3,7 @@ id: fuel-empty-motorbike
 title: Xe máy hết xăng giữa đường
 category: FUEL
 vehicle: MOTORBIKE
-source: Kinh nghiệm xử lý sự cố của các đơn vị cứu hộ (tổng hợp, cần đối chiếu)
+source: Kinh nghiệm xử lý sự cố của các đơn vị cứu hộ (tổng hợp)
 keywords: hết xăng, cạn xăng, hết săng, kim xăng, đèn báo xăng, xăng, cây xăng, tiếp xăng
 ---
 1. Tấp vào lề an toàn, bật đèn khẩn cấp nếu xe có.

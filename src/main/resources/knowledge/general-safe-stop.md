@@ -2,7 +2,7 @@
 id: general-safe-stop
 title: Dừng xe an toàn khi gặp sự cố
 category: GENERAL
-source: Luật Trật tự, an toàn giao thông đường bộ 2024 và khuyến cáo của Cục CSGT (tổng hợp, cần đối chiếu)
+source: Luật Trật tự, an toàn giao thông đường bộ 2024 và khuyến cáo của Cục CSGT (tổng hợp)
 keywords: dừng xe, đỗ xe, vào lề, tấp vào lề, đèn khẩn cấp, đèn cảnh báo, xe hỏng, xe hư, sự cố, đứng ở đâu
 ---
 1. Bật đèn khẩn cấp (đèn cảnh báo nguy hiểm) ngay khi thấy xe có vấn đề.

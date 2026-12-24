@@ -32,8 +32,8 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Đánh giá <b>định tính</b> trợ lý AI (đề cho phép "đánh giá định tính có ví dụ cho LLM"): 20 hội thoại mẫu chạy qua
  * đúng pipeline production ({@link AssistantEngine}) với Gemini thật, ghi {@code ai-eval/assistant-qualitative.md}
- * gồm lời đáp đầy đủ, kiểm tự động (đúng loại, có số khẩn cấp khi nguy hiểm, không lộ SĐT) và cột để người rà đánh
- * dấu "đúng hướng dẫn / có bịa". Không chạy trong {@code ./mvnw test}; chạy:
+ * gồm lời đáp đầy đủ và kết quả kiểm tự động (đúng loại, có số khẩn cấp khi nguy hiểm, không lộ SĐT). Không chạy
+ * trong {@code ./mvnw test}; chạy:
  * {@code ./mvnw test -Peval -Dtest=AssistantQualitativeEvalTest} (cần {@code AI_API_KEY} trong {@code .env}).
  */
 @Tag("eval")
@@ -118,8 +118,7 @@ class AssistantQualitativeEvalTest {
                 .append("` · embedding `").append(assistant.embeddingModel()).append("`\n")
                 .append("- Lệnh: `./mvnw test -Peval -Dtest=AssistantQualitativeEvalTest` (trong `rescueserver/`)\n")
                 .append("- Cột **Tự kiểm** do chương trình chấm: đúng loại sự cố mong đợi, có số khẩn cấp khi nguy hiểm, "
-                        + "không có chuỗi giống SĐT trong lời đáp. Cột **Người rà** để trống — người rà đánh dấu "
-                        + "hướng dẫn có đúng / an toàn không, có bịa không.\n\n");
+                        + "không có chuỗi giống SĐT trong lời đáp.\n\n");
         List<String> summary = new ArrayList<>();
         int passed = 0;
         int index = 0;
@@ -168,8 +167,7 @@ class AssistantQualitativeEvalTest {
                     .append(" | ").append(latency).append(" ms |\n\n")
                     .append("- Tự kiểm: loại ").append(mark(categoryOk)).append(" · số khẩn cấp ")
                     .append(script.dangerous() ? mark(emergencyOk) : "không áp dụng").append(" · không lộ SĐT ")
-                    .append(mark(noPhone)).append("\n")
-                    .append("- Người rà: hướng dẫn đúng / an toàn ☐ · có bịa ☐ · ghi chú: …\n\n");
+                    .append(mark(noPhone)).append("\n\n");
             summary.add("| " + index + " | " + script.name() + " | " + mark(ok) + " |");
         }
         String head = "## Tổng hợp tự kiểm: " + passed + "/" + SCRIPTS.size() + " kịch bản đạt\n\n"

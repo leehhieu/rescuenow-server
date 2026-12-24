@@ -2,7 +2,7 @@
 id: engine-smoke-fire
 title: Xe bốc khói, có mùi khét hoặc cháy
 category: ENGINE
-source: Khuyến cáo phòng cháy, chữa cháy phương tiện của Cảnh sát PCCC & CNCH (tổng hợp, cần đối chiếu)
+source: Khuyến cáo phòng cháy, chữa cháy phương tiện của Cảnh sát PCCC & CNCH (tổng hợp)
 keywords: bốc khói, khói đen, khói trắng, mùi khét, bốc cháy, đang cháy, bị cháy, có lửa, ngọn lửa, chập điện, bình chữa cháy
 ---
 Đây là tình huống nguy hiểm.

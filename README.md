@@ -32,7 +32,8 @@ Swagger: <http://localhost:8080/swagger-ui.html>.
 
 - Để trống `AI_API_KEY`: trợ lý chạy "chế độ cơ bản" bằng luật từ khoá, mọi chức năng vẫn dùng được.
 - Dùng Gemini: điền cả `AI_API_KEY` và `AI_MODEL`. Có khoá mà thiếu `AI_MODEL` thì server cố ý dừng khởi động.
-- Kho kiến thức ở `src/main/resources/knowledge/` là bản nháp do AI soạn, chưa được người có chuyên môn duyệt.
+- Kho kiến thức ở `src/main/resources/knowledge/` do AI soạn từ khuyến cáo công khai, chỉ mang tính tham khảo; tình huống
+  nguy hiểm luôn được nhắc gọi 113 / 114 / 115 trước.
 
 ## Dữ liệu demo
 

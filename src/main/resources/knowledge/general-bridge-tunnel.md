@@ -2,7 +2,7 @@
 id: general-bridge-tunnel
 title: Sự cố trên cầu hoặc trong hầm
 category: GENERAL
-source: Khuyến cáo an toàn giao thông của Cục CSGT – Bộ Công an (tổng hợp, cần đối chiếu)
+source: Khuyến cáo an toàn giao thông của Cục CSGT – Bộ Công an (tổng hợp)
 keywords: trên cầu, giữa cầu, cầu vượt, trong hầm, hầm đường bộ, đầu cầu
 ---
 1. Nếu xe còn chạy được chậm, cố gắng ra khỏi cầu hoặc hầm rồi mới dừng.

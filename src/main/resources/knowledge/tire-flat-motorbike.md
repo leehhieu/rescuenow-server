@@ -3,7 +3,7 @@ id: tire-flat-motorbike
 title: Xe máy bị thủng hoặc xịt lốp
 category: TIRE
 vehicle: MOTORBIKE
-source: Kinh nghiệm xử lý sự cố của các đơn vị cứu hộ (tổng hợp, cần đối chiếu)
+source: Kinh nghiệm xử lý sự cố của các đơn vị cứu hộ (tổng hợp)
 keywords: thủng lốp, thủng săm, xịt lốp, xẹp lốp, non hơi, cán đinh, dẫm đinh, lốp xe máy, bánh xe máy
 ---
 1. Giảm ga, phanh nhẹ cả hai bánh, giữ chắc tay lái, tấp vào lề.

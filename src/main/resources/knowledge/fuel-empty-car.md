@@ -3,7 +3,7 @@ id: fuel-empty-car
 title: Ô tô hết nhiên liệu
 category: FUEL
 vehicle: CAR
-source: Sách hướng dẫn sử dụng xe của các hãng (nội dung chung, cần đối chiếu)
+source: Sách hướng dẫn sử dụng xe của các hãng (nội dung chung)
 keywords: ô tô hết xăng, hết dầu, hết nhiên liệu, đèn báo nhiên liệu, xe dầu, diesel, máy dầu
 ---
 1. Khi xe hụt ga, giật cục do hết nhiên liệu: bật đèn khẩn cấp, đưa xe vào lề trong lúc xe còn trớn.

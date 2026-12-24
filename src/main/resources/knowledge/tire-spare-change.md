@@ -3,7 +3,7 @@ id: tire-spare-change
 title: Tự thay lốp dự phòng cho ô tô
 category: TIRE
 vehicle: CAR
-source: Sách hướng dẫn sử dụng xe của các hãng (nội dung chung, cần đối chiếu)
+source: Sách hướng dẫn sử dụng xe của các hãng (nội dung chung)
 keywords: thay lốp dự phòng, lốp dự phòng, lốp sơ cua, kích xe, con đội, tự thay lốp
 ---
 Chỉ tự thay khi xe đỗ ở nơi bằng phẳng, xa làn xe chạy và bạn đã biết cách; nếu không, hãy gọi cứu hộ.

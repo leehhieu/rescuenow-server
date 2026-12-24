@@ -2,7 +2,7 @@
 id: accident-injury
 title: Tai nạn có người bị thương
 category: ACCIDENT
-source: Hướng dẫn sơ cứu ban đầu tai nạn giao thông – Bộ Y tế, Hội Chữ thập đỏ (tổng hợp, cần đối chiếu)
+source: Hướng dẫn sơ cứu ban đầu tai nạn giao thông – Bộ Y tế, Hội Chữ thập đỏ (tổng hợp)
 keywords: bị thương, chảy máu, bất tỉnh, ngất, gãy chân, gãy tay, người bị thương, nạn nhân, tai nạn nặng, sơ cứu, lật xe, mắc kẹt
 ---
 Đây là tình huống nguy hiểm.

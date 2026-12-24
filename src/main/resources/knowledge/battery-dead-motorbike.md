@@ -3,7 +3,7 @@ id: battery-dead-motorbike
 title: Xe máy hết ắc quy, bấm đề không lên
 category: BATTERY
 vehicle: MOTORBIKE
-source: Sách hướng dẫn sử dụng xe của các hãng (nội dung chung, cần đối chiếu)
+source: Sách hướng dẫn sử dụng xe của các hãng (nội dung chung)
 keywords: xe máy hết bình, đề không lên, đề không nổ, bấm đề, đạp nổ, cần khởi động, ắc quy xe máy
 ---
 1. Kiểm tra đã bật khoá điện, đã bóp phanh khi đề (nhiều xe tay ga chỉ đề được khi bóp phanh), chân chống nghiêng đã gạt lên chưa.

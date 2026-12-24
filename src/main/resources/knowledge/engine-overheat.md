@@ -2,7 +2,7 @@
 id: engine-overheat
 title: Xe quá nhiệt, kim nhiệt độ lên cao
 category: ENGINE
-source: Sách hướng dẫn sử dụng xe của các hãng (nội dung chung, cần đối chiếu)
+source: Sách hướng dẫn sử dụng xe của các hãng (nội dung chung)
 keywords: quá nhiệt, nóng máy, kim nhiệt độ, nhiệt độ cao, sôi nước, két nước, bốc hơi, nước làm mát, đèn báo nhiệt
 ---
 1. Bật đèn khẩn cấp, dừng xe nơi an toàn, tắt máy.

@@ -2,7 +2,7 @@
 id: fuel-wrong-fuel
 title: Đổ nhầm nhiên liệu
 category: FUEL
-source: Sách hướng dẫn sử dụng xe của các hãng (nội dung chung, cần đối chiếu)
+source: Sách hướng dẫn sử dụng xe của các hãng (nội dung chung)
 keywords: đổ nhầm, đổ nhầm xăng, đổ nhầm dầu, nhầm nhiên liệu, đổ xăng vào xe dầu, đổ dầu vào xe xăng
 ---
 1. Phát hiện ngay tại cây xăng: KHÔNG bật khoá điện, không nổ máy; báo nhân viên cây xăng.

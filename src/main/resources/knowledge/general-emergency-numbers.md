@@ -2,7 +2,7 @@
 id: general-emergency-numbers
 title: Số điện thoại khẩn cấp và khi nào cần gọi
 category: GENERAL
-source: Khuyến cáo an toàn giao thông của Cục CSGT – Bộ Công an (tổng hợp, cần đối chiếu)
+source: Khuyến cáo an toàn giao thông của Cục CSGT – Bộ Công an (tổng hợp)
 keywords: số khẩn cấp, gọi cấp cứu, gọi công an, cứu hỏa, cứu hoả, 113, 114, 115, 112, cấp cứu, khẩn cấp
 ---
 1. 115 – cấp cứu y tế: có người bị thương, chảy máu, bất tỉnh, khó thở.

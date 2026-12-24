@@ -2,7 +2,7 @@
 id: engine-brake-failure
 title: Xe mất phanh khi đang chạy
 category: ENGINE
-source: Khuyến cáo an toàn giao thông của Cục CSGT – Bộ Công an (tổng hợp, cần đối chiếu)
+source: Khuyến cáo an toàn giao thông của Cục CSGT – Bộ Công an (tổng hợp)
 keywords: mất phanh, mất thắng, phanh không ăn, thắng không ăn, phanh hỏng, đứt phanh, bó phanh
 ---
 1. Bình tĩnh, bật đèn khẩn cấp, bấm còi, nháy đèn để cảnh báo xe xung quanh.

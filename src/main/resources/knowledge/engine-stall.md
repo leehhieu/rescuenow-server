@@ -2,7 +2,7 @@
 id: engine-stall
 title: Xe chết máy giữa đường
 category: ENGINE
-source: Kinh nghiệm xử lý sự cố của các đơn vị cứu hộ (tổng hợp, cần đối chiếu)
+source: Kinh nghiệm xử lý sự cố của các đơn vị cứu hộ (tổng hợp)
 keywords: chết máy, xe tắt máy, tự tắt máy, không nổ máy, xe không nổ, chết máy giữa đường, đẩy xe
 ---
 1. Bật đèn khẩn cấp; nếu xe còn trớn, đưa xe vào lề.

@@ -2,7 +2,7 @@
 id: accident-minor
 title: Va chạm nhẹ, không ai bị thương
 category: ACCIDENT
-source: Luật Trật tự, an toàn giao thông đường bộ 2024 và khuyến cáo của Cục CSGT (tổng hợp, cần đối chiếu)
+source: Luật Trật tự, an toàn giao thông đường bộ 2024 và khuyến cáo của Cục CSGT (tổng hợp)
 keywords: va chạm, va quẹt, quệt, đâm xe, đâm vào, húc, tai nạn nhẹ, móp, trầy xước, bảo hiểm, không ai bị thương
 ---
 1. Dừng xe, bật đèn khẩn cấp, kiểm tra mọi người đều không bị thương.

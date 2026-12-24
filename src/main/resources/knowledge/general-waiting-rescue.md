@@ -2,7 +2,7 @@
 id: general-waiting-rescue
 title: Trong lúc chờ đội cứu hộ
 category: GENERAL
-source: Kinh nghiệm xử lý sự cố của các đơn vị cứu hộ (tổng hợp, cần đối chiếu)
+source: Kinh nghiệm xử lý sự cố của các đơn vị cứu hộ (tổng hợp)
 keywords: chờ cứu hộ, đợi cứu hộ, cứu hộ bao lâu, khi nào tới, đội cứu hộ, gọi cứu hộ, cần cứu hộ, kéo xe
 ---
 1. Đứng ở nơi an toàn, xa làn xe chạy; giữ điện thoại có sóng và còn pin để đội cứu hộ liên lạc.

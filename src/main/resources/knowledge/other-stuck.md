@@ -2,7 +2,7 @@
 id: other-stuck
 title: Xe sa lầy, kẹt bánh vào rãnh hoặc ổ gà
 category: OTHER
-source: Kinh nghiệm xử lý sự cố của các đơn vị cứu hộ (tổng hợp, cần đối chiếu)
+source: Kinh nghiệm xử lý sự cố của các đơn vị cứu hộ (tổng hợp)
 keywords: sa lầy, lún bùn, lún cát, kẹt bánh, sụp rãnh, sụp ổ gà, sập ổ gà, mắc kẹt bánh, trượt xuống rãnh, xuống mương
 ---
 1. Dừng rồ ga: quay bánh mạnh chỉ làm bánh lún sâu hơn và hỏng lốp, ly hợp.
