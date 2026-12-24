@@ -72,7 +72,8 @@ class CompanyRegistrationTest extends IntegrationTestBase {
         call(post("/api/companies/register"), null, body("0922222210", "0101000009"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("DUPLICATE"))
-                .andExpect(jsonPath("$.message").value("Mã số doanh nghiệp đã được đăng ký"));
+                .andExpect(jsonPath("$.message").value("Mã số doanh nghiệp đã được đăng ký"))
+                .andExpect(jsonPath("$.details['company.licenseNo']").exists());
     }
 
     @Test
@@ -81,7 +82,8 @@ class CompanyRegistrationTest extends IntegrationTestBase {
 
         call(post("/api/companies/register"), null, body("0922222209", "0101000009"))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value("Số điện thoại đã được đăng ký"));
+                .andExpect(jsonPath("$.message").value("Số điện thoại đã được đăng ký"))
+                .andExpect(jsonPath("$.details['account.phone']").value("Số điện thoại đã được đăng ký"));
         assertThat(companyRepository.count()).isZero();
     }
 

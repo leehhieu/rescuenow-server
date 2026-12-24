@@ -1,6 +1,7 @@
 package com.example.rescueserver.auth;
 
 import java.time.Clock;
+import java.util.Map;
 
 import com.example.rescueserver.auth.dto.LoginRequest;
 import com.example.rescueserver.auth.dto.LoginResponse;
@@ -22,6 +23,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class AuthService {
 
     private final UserRepository userRepository;
+    /** Tiền tố trường tài khoản trong JSON đăng ký công ty ({@code CompanyRegistrationRequest.account}). */
+    public static final String COMPANY_ACCOUNT_PREFIX = "account.";
+
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokenService;
     private final Clock clock;
@@ -48,7 +52,7 @@ public class AuthService {
      */
     @Transactional
     public User createAccount(RegisterRequest request, Company company) {
-        ensureAccountAvailable(request);
+        ensureAccountAvailable(request, company == null ? "" : COMPANY_ACCOUNT_PREFIX);
         String hash = passwordEncoder.encode(request.password());
         User user = company == null
                 ? new User(request.fullName(), request.phone(), request.email(), hash, Role.USER, clock.instant())
@@ -57,14 +61,21 @@ public class AuthService {
         return userRepository.save(user);
     }
 
-    /** Ném 409 {@code DUPLICATE} nếu SĐT hoặc email đã có người dùng. */
-    public void ensureAccountAvailable(RegisterRequest request) {
+    /**
+     * Ném 409 {@code DUPLICATE} nếu SĐT hoặc email đã có người dùng. {@code details} chỉ đúng ô bị trùng để app hiện lỗi
+     * dưới ô đó (QA-06); {@code fieldPrefix} là đường dẫn tới khối tài khoản trong JSON gửi lên ("" hoặc "account.").
+     */
+    public void ensureAccountAvailable(RegisterRequest request, String fieldPrefix) {
         if (userRepository.existsByPhone(request.phone())) {
-            throw new ApiException(ErrorCode.DUPLICATE, "Số điện thoại đã được đăng ký");
+            throw duplicate(fieldPrefix + "phone", "Số điện thoại đã được đăng ký");
         }
         if (request.email() != null && userRepository.existsByEmail(request.email())) {
-            throw new ApiException(ErrorCode.DUPLICATE, "Email đã được đăng ký");
+            throw duplicate(fieldPrefix + "email", "Email đã được đăng ký");
         }
+    }
+
+    private static ApiException duplicate(String field, String message) {
+        return new ApiException(ErrorCode.DUPLICATE, message, Map.of(field, message));
     }
 
     @Transactional(readOnly = true)

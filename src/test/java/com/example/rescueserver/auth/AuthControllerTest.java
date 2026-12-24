@@ -99,7 +99,7 @@ class AuthControllerTest extends IntegrationTestBase {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("DUPLICATE"))
                 .andExpect(jsonPath("$.message").value("Số điện thoại đã được đăng ký"))
-                .andExpect(jsonPath("$.details").value(nullValue()));
+                .andExpect(jsonPath("$.details.phone").value("Số điện thoại đã được đăng ký"));
     }
 
     @Test
@@ -110,7 +110,8 @@ class AuthControllerTest extends IntegrationTestBase {
         postJson("/api/auth/register", registerJson("Người thứ hai", "0911111112", "an@example.com", "matkhau1"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("DUPLICATE"))
-                .andExpect(jsonPath("$.message").value("Email đã được đăng ký"));
+                .andExpect(jsonPath("$.message").value("Email đã được đăng ký"))
+                .andExpect(jsonPath("$.details.email").value("Email đã được đăng ký"));
     }
 
     @Test
