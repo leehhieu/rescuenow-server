@@ -9,7 +9,7 @@ import org.springframework.http.HttpStatus;
 public enum ErrorCode {
     VALIDATION_ERROR(400, "Dữ liệu không hợp lệ"),
     MALFORMED_REQUEST(400, "Yêu cầu không đúng định dạng"),
-    UNAUTHORIZED(401, "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại"),
+    UNAUTHORIZED(401, "Phiên đăng nhập không hợp lệ hoặc đã hết hạn, vui lòng đăng nhập lại"),
     BAD_CREDENTIALS(401, "Số điện thoại hoặc mật khẩu không đúng"),
     FORBIDDEN(403, "Bạn không có quyền thực hiện thao tác này"),
     ACCOUNT_LOCKED(403, "Tài khoản đã bị khoá, vui lòng liên hệ quản trị viên"),

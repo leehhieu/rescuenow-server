@@ -30,7 +30,7 @@ class SecurityTest extends IntegrationTestBase {
         mvc.perform(get("/api/me"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("UNAUTHORIZED"))
-                .andExpect(jsonPath("$.message").value("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại"))
+                .andExpect(jsonPath("$.message").value("Vui lòng đăng nhập để tiếp tục"))
                 .andExpect(jsonPath("$.details").value(nullValue()));
     }
 
@@ -38,7 +38,9 @@ class SecurityTest extends IntegrationTestBase {
     void me_withGarbageToken_returns401() throws Exception {
         mvc.perform(get("/api/me").header("Authorization", bearer("khong.phai.jwt")))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"))
+                .andExpect(jsonPath("$.message")
+                        .value("Phiên đăng nhập không hợp lệ hoặc đã hết hạn, vui lòng đăng nhập lại"));
     }
 
     @Test
@@ -64,7 +66,9 @@ class SecurityTest extends IntegrationTestBase {
 
         mvc.perform(get("/api/me").header("Authorization", bearer(expired)))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"))
+                .andExpect(jsonPath("$.message")
+                        .value("Phiên đăng nhập không hợp lệ hoặc đã hết hạn, vui lòng đăng nhập lại"));
     }
 
     @Test

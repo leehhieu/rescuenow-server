@@ -24,9 +24,13 @@ public class ErrorResponseWriter {
     }
 
     public void write(HttpServletResponse response, ErrorCode code) throws IOException {
+        write(response, code, code.defaultMessage());
+    }
+
+    public void write(HttpServletResponse response, ErrorCode code, String message) throws IOException {
         response.setStatus(code.httpStatus().value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-        objectMapper.writeValue(response.getOutputStream(), ErrorResponse.of(code));
+        objectMapper.writeValue(response.getOutputStream(), new ErrorResponse(code, message, null));
     }
 }
